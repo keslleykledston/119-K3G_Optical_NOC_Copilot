@@ -1,0 +1,148 @@
+{
+  "metadata": {
+    "source": "Smart API (Padtec)",
+    "endpoint": "GET /nms-api/v1/alarms",
+    "captured_at": "SYNTHETIC — awaiting real payloads from Task 1 (KGS-93)",
+    "validation_status": "SYNTHETIC_EXAMPLE",
+    "schema_version": "1.0"
+  },
+  "incidents": [
+    {
+      "id": "990e8400-e29b-41d4-a716-446655440000",
+      "padtec_alarm_id": "alarm-20260611-001",
+      "device_id": "550e8400-e29b-41d4-a716-446655440000",
+      "padtec_device_id": "device-sao-001-rack-a3-shelf-2-slot-5",
+      "severity": "HIGH",
+      "padtec_severity": "ALARM",
+      "alarm_type": "OPTICAL_POWER_LOSS",
+      "description": "Rx power below threshold: -22 dBm (threshold: -20 dBm)",
+      "timestamp": "2026-06-11T10:25:30Z",
+      "acknowledged_at": "2026-06-11T10:26:15Z",
+      "acknowledged_by": "NOC_OPERATOR_001",
+      "resolved_at": null,
+      "state": "ACKNOWLEDGED",
+      "metadata": {
+        "current_value": -22.5,
+        "threshold_value": -20,
+        "threshold_type": "LOWER_LIMIT",
+        "padtec_attributes": {
+          "alarm_code": "POWER_LOSS_RX",
+          "measurement_count": 3,
+          "consecutive_breaches": 5
+        }
+      },
+      "created_at": "2026-06-11T10:25:30Z",
+      "updated_at": "2026-06-11T10:26:15Z"
+    },
+    {
+      "id": "aa0e8400-e29b-41d4-a716-446655440000",
+      "padtec_alarm_id": "alarm-20260611-002",
+      "device_id": "770e8400-e29b-41d4-a716-446655440002",
+      "padtec_device_id": "device-sao-001-rack-b1-shelf-1-slot-3",
+      "severity": "CRITICAL",
+      "padtec_severity": "CRITICAL_ALARM",
+      "alarm_type": "TEMPERATURE_HIGH",
+      "description": "Module temperature critical: 85°C (max: 75°C)",
+      "timestamp": "2026-06-11T10:20:00Z",
+      "acknowledged_at": "2026-06-11T10:20:45Z",
+      "acknowledged_by": "NOC_SUPERVISOR_001",
+      "resolved_at": null,
+      "state": "ACKNOWLEDGED",
+      "metadata": {
+        "current_value": 85,
+        "threshold_value": 75,
+        "threshold_type": "UPPER_LIMIT",
+        "unit": "celsius",
+        "padtec_attributes": {
+          "alarm_code": "TEMP_CRITICAL",
+          "sensor_id": "temp-sensor-01",
+          "sustained_duration_seconds": 180
+        }
+      },
+      "created_at": "2026-06-11T10:20:00Z",
+      "updated_at": "2026-06-11T10:20:45Z"
+    },
+    {
+      "id": "bb0e8400-e29b-41d4-a716-446655440000",
+      "padtec_alarm_id": "alarm-20260611-003",
+      "device_id": "880e8400-e29b-41d4-a716-446655440003",
+      "padtec_device_id": "device-rio-001-rack-c2-shelf-3-slot-1",
+      "severity": "CRITICAL",
+      "padtec_severity": "CRITICAL_ALARM",
+      "alarm_type": "DEVICE_OFFLINE",
+      "description": "Device offline: No heartbeat for 2+ minutes",
+      "timestamp": "2026-06-11T09:30:00Z",
+      "acknowledged_at": "2026-06-11T09:30:30Z",
+      "acknowledged_by": "NOC_OPERATOR_002",
+      "resolved_at": null,
+      "state": "ACTIVE",
+      "metadata": {
+        "last_heartbeat": "2026-06-11T08:45:00Z",
+        "expected_interval_seconds": 60,
+        "missed_heartbeats": 105,
+        "padtec_attributes": {
+          "alarm_code": "DEVICE_OFFLINE",
+          "connectivity_status": "UNREACHABLE"
+        }
+      },
+      "created_at": "2026-06-11T09:30:00Z",
+      "updated_at": "2026-06-11T09:30:00Z"
+    },
+    {
+      "id": "cc0e8400-e29b-41d4-a716-446655440000",
+      "padtec_alarm_id": "alarm-20260610-001",
+      "device_id": "660e8400-e29b-41d4-a716-446655440001",
+      "padtec_device_id": "device-sao-001-rack-a3-shelf-2-slot-6",
+      "severity": "MEDIUM",
+      "padtec_severity": "WARNING",
+      "alarm_type": "OPTICAL_POWER_DEGRADATION",
+      "description": "Rx power degrading trend detected (slope: -0.5 dBm/hour)",
+      "timestamp": "2026-06-11T08:00:00Z",
+      "acknowledged_at": null,
+      "acknowledged_by": null,
+      "resolved_at": "2026-06-11T10:15:00Z",
+      "state": "RESOLVED",
+      "metadata": {
+        "trend_slope": -0.5,
+        "trend_window_hours": 2,
+        "current_value": -19.1,
+        "predicted_breach_time_minutes": 120,
+        "padtec_attributes": {
+          "alarm_code": "POWER_TREND_WARNING",
+          "trend_metric": "rx_power_dbm",
+          "history_samples": 12
+        }
+      },
+      "created_at": "2026-06-11T08:00:00Z",
+      "updated_at": "2026-06-11T10:15:00Z"
+    },
+    {
+      "id": "dd0e8400-e29b-41d4-a716-446655440000",
+      "padtec_alarm_id": "alarm-20260610-002",
+      "device_id": "550e8400-e29b-41d4-a716-446655440000",
+      "padtec_device_id": "device-sao-001-rack-a3-shelf-2-slot-5",
+      "severity": "LOW",
+      "padtec_severity": "INFO",
+      "alarm_type": "CONFIGURATION_CHANGE",
+      "description": "Device configuration updated: wavelength changed from 1310 to 1550 nm",
+      "timestamp": "2026-06-10T14:30:00Z",
+      "acknowledged_at": null,
+      "acknowledged_by": null,
+      "resolved_at": "2026-06-10T14:30:00Z",
+      "state": "RESOLVED",
+      "metadata": {
+        "change_type": "PARAMETER_UPDATE",
+        "old_value": 1310,
+        "new_value": 1550,
+        "parameter": "wavelength_nm",
+        "padtec_attributes": {
+          "alarm_code": "CONFIG_CHANGE",
+          "change_timestamp": "2026-06-10T14:29:45Z",
+          "changed_by": "ADMIN_USER_001"
+        }
+      },
+      "created_at": "2026-06-10T14:30:00Z",
+      "updated_at": "2026-06-10T14:30:00Z"
+    }
+  ]
+}

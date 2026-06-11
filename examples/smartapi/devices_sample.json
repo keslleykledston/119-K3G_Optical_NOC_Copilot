@@ -1,0 +1,107 @@
+{
+  "metadata": {
+    "source": "Smart API (Padtec)",
+    "endpoint": "GET /nms-api/v1/devices",
+    "captured_at": "SYNTHETIC — awaiting real payloads from Task 1 (KGS-93)",
+    "validation_status": "SYNTHETIC_EXAMPLE",
+    "schema_version": "1.0"
+  },
+  "devices": [
+    {
+      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "padtec_id": "device-sao-001-rack-a3-shelf-2-slot-5",
+      "model": "Padtec 1670 Flex",
+      "serial_number": "SN-2024-0001",
+      "status": "online",
+      "location": {
+        "site": "SAO_PAULO_CENTRAL",
+        "rack": "RACK_A3",
+        "shelf": 2,
+        "slot": 5
+      },
+      "config": {
+        "wavelength_nm": 1550,
+        "tx_power_dbm": 2.5,
+        "rx_power_dbm": -18.3,
+        "bit_rate_gbps": 400.0,
+        "fec_mode": "HD-FEC"
+      },
+      "software_version": "v2.5.1-release",
+      "last_heartbeat": "2026-06-11T10:30:45.123Z",
+      "created_at": "2026-06-01T08:00:00Z",
+      "updated_at": "2026-06-11T10:30:45.123Z"
+    },
+    {
+      "id": "660e8400-e29b-41d4-a716-446655440001",
+      "padtec_id": "device-sao-001-rack-a3-shelf-2-slot-6",
+      "model": "Padtec 1670 Flex",
+      "serial_number": "SN-2024-0002",
+      "status": "online",
+      "location": {
+        "site": "SAO_PAULO_CENTRAL",
+        "rack": "RACK_A3",
+        "shelf": 2,
+        "slot": 6
+      },
+      "config": {
+        "wavelength_nm": 1550,
+        "tx_power_dbm": 2.3,
+        "rx_power_dbm": -19.1,
+        "bit_rate_gbps": 400.0,
+        "fec_mode": "HD-FEC"
+      },
+      "software_version": "v2.5.1-release",
+      "last_heartbeat": "2026-06-11T10:30:42.567Z",
+      "created_at": "2026-06-01T08:00:00Z",
+      "updated_at": "2026-06-11T10:30:42.567Z"
+    },
+    {
+      "id": "770e8400-e29b-41d4-a716-446655440002",
+      "padtec_id": "device-sao-001-rack-b1-shelf-1-slot-3",
+      "model": "Padtec 1670 Flex",
+      "serial_number": "SN-2024-0003",
+      "status": "degraded",
+      "location": {
+        "site": "SAO_PAULO_CENTRAL",
+        "rack": "RACK_B1",
+        "shelf": 1,
+        "slot": 3
+      },
+      "config": {
+        "wavelength_nm": 1310,
+        "tx_power_dbm": 1.8,
+        "rx_power_dbm": -22.5,
+        "bit_rate_gbps": 200.0,
+        "fec_mode": "RS-FEC"
+      },
+      "software_version": "v2.4.8-release",
+      "last_heartbeat": "2026-06-11T10:28:15.891Z",
+      "created_at": "2026-06-02T09:15:00Z",
+      "updated_at": "2026-06-11T10:28:15.891Z"
+    },
+    {
+      "id": "880e8400-e29b-41d4-a716-446655440003",
+      "padtec_id": "device-rio-001-rack-c2-shelf-3-slot-1",
+      "model": "Padtec 1680 Premium",
+      "serial_number": "SN-2024-0004",
+      "status": "offline",
+      "location": {
+        "site": "RIO_JANEIRO_WEST",
+        "rack": "RACK_C2",
+        "shelf": 3,
+        "slot": 1
+      },
+      "config": {
+        "wavelength_nm": 1550,
+        "tx_power_dbm": 0.0,
+        "rx_power_dbm": 0.0,
+        "bit_rate_gbps": 0.0,
+        "fec_mode": "NONE"
+      },
+      "software_version": "v2.5.0-release",
+      "last_heartbeat": "2026-06-11T08:45:00.000Z",
+      "created_at": "2026-06-03T14:30:00Z",
+      "updated_at": "2026-06-11T08:45:00.000Z"
+    }
+  ]
+}

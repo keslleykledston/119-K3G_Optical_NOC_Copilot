@@ -1,0 +1,213 @@
+{
+  "metadata": {
+    "source": "Smart API (Padtec)",
+    "endpoint": "GET /nms-api/v1/events",
+    "captured_at": "SYNTHETIC — awaiting real payloads from Task 1 (KGS-93)",
+    "validation_status": "SYNTHETIC_EXAMPLE",
+    "schema_version": "1.0",
+    "note": "Events are raw stream output; order is reverse-chronological (newest first)"
+  },
+  "events": [
+    {
+      "id": "ee0e8400-e29b-41d4-a716-446655440000",
+      "padtec_event_id": "evt-20260611-012",
+      "device_id": "550e8400-e29b-41d4-a716-446655440000",
+      "padtec_device_id": "device-sao-001-rack-a3-shelf-2-slot-5",
+      "type": "MEASUREMENT",
+      "padtec_type": "OPTICAL_POWER_MEASUREMENT",
+      "timestamp": "2026-06-11T10:35:00Z",
+      "metadata": {
+        "measurement": {
+          "metric": "rx_power_dbm",
+          "value": -17.8,
+          "unit": "dBm",
+          "sample_time": "2026-06-11T10:35:00Z"
+        }
+      },
+      "severity": "INFO",
+      "correlation_group": null,
+      "created_at": "2026-06-11T10:35:01Z"
+    },
+    {
+      "id": "ff0e8400-e29b-41d4-a716-446655440000",
+      "padtec_event_id": "evt-20260611-011",
+      "device_id": "550e8400-e29b-41d4-a716-446655440000",
+      "padtec_device_id": "device-sao-001-rack-a3-shelf-2-slot-5",
+      "type": "MEASUREMENT",
+      "padtec_type": "OPTICAL_POWER_MEASUREMENT",
+      "timestamp": "2026-06-11T10:30:00Z",
+      "metadata": {
+        "measurement": {
+          "metric": "rx_power_dbm",
+          "value": -18.3,
+          "unit": "dBm",
+          "sample_time": "2026-06-11T10:30:00Z"
+        }
+      },
+      "severity": "INFO",
+      "correlation_group": null,
+      "created_at": "2026-06-11T10:30:01Z"
+    },
+    {
+      "id": "gg0e8400-e29b-41d4-a716-446655440000",
+      "padtec_event_id": "evt-20260611-010",
+      "device_id": "550e8400-e29b-41d4-a716-446655440000",
+      "padtec_device_id": "device-sao-001-rack-a3-shelf-2-slot-5",
+      "type": "ALARM",
+      "padtec_type": "POWER_THRESHOLD_CROSSED",
+      "timestamp": "2026-06-11T10:25:30Z",
+      "metadata": {
+        "raw_payload": {
+          "type": "POWER_THRESHOLD_CROSSED",
+          "device_id": "device-sao-001-rack-a3-shelf-2-slot-5",
+          "measurement": "rx_power_dbm",
+          "current_value": -22.5,
+          "threshold": -20,
+          "direction": "BELOW",
+          "crossed_time": "2026-06-11T10:25:30Z",
+          "threshold_type": "LOWER_LIMIT"
+        }
+      },
+      "severity": "HIGH",
+      "correlation_group": "990e8400-e29b-41d4-a716-446655440000",
+      "created_at": "2026-06-11T10:25:31Z"
+    },
+    {
+      "id": "hh0e8400-e29b-41d4-a716-446655440000",
+      "padtec_event_id": "evt-20260611-009",
+      "device_id": "770e8400-e29b-41d4-a716-446655440002",
+      "padtec_device_id": "device-sao-001-rack-b1-shelf-1-slot-3",
+      "type": "ALARM",
+      "padtec_type": "TEMPERATURE_THRESHOLD_EXCEEDED",
+      "timestamp": "2026-06-11T10:20:00Z",
+      "metadata": {
+        "raw_payload": {
+          "type": "TEMPERATURE_THRESHOLD_EXCEEDED",
+          "device_id": "device-sao-001-rack-b1-shelf-1-slot-3",
+          "measurement": "module_temperature_celsius",
+          "current_value": 85,
+          "threshold": 75,
+          "direction": "ABOVE",
+          "crossed_time": "2026-06-11T10:20:00Z",
+          "threshold_type": "UPPER_LIMIT",
+          "sensor_id": "temp-sensor-01"
+        }
+      },
+      "severity": "CRITICAL",
+      "correlation_group": "aa0e8400-e29b-41d4-a716-446655440000",
+      "created_at": "2026-06-11T10:20:01Z"
+    },
+    {
+      "id": "ii0e8400-e29b-41d4-a716-446655440000",
+      "padtec_event_id": "evt-20260611-008",
+      "device_id": "880e8400-e29b-41d4-a716-446655440003",
+      "padtec_device_id": "device-rio-001-rack-c2-shelf-3-slot-1",
+      "type": "STATE_CHANGE",
+      "padtec_type": "DEVICE_STATUS_CHANGE",
+      "timestamp": "2026-06-11T09:30:00Z",
+      "metadata": {
+        "state_change": {
+          "from": "online",
+          "to": "offline",
+          "reason": "No heartbeat received for 2+ minutes",
+          "transition_timestamp": "2026-06-11T09:30:00Z",
+          "last_heartbeat": "2026-06-11T08:45:00Z"
+        }
+      },
+      "severity": "CRITICAL",
+      "correlation_group": "bb0e8400-e29b-41d4-a716-446655440000",
+      "created_at": "2026-06-11T09:30:01Z"
+    },
+    {
+      "id": "jj0e8400-e29b-41d4-a716-446655440000",
+      "padtec_event_id": "evt-20260611-007",
+      "device_id": "660e8400-e29b-41d4-a716-446655440001",
+      "padtec_device_id": "device-sao-001-rack-a3-shelf-2-slot-6",
+      "type": "MEASUREMENT",
+      "padtec_type": "OPTICAL_POWER_MEASUREMENT",
+      "timestamp": "2026-06-11T08:30:00Z",
+      "metadata": {
+        "measurement": {
+          "metric": "rx_power_dbm",
+          "value": -19.1,
+          "unit": "dBm",
+          "sample_time": "2026-06-11T08:30:00Z"
+        }
+      },
+      "severity": "INFO",
+      "correlation_group": null,
+      "created_at": "2026-06-11T08:30:01Z"
+    },
+    {
+      "id": "kk0e8400-e29b-41d4-a716-446655440000",
+      "padtec_event_id": "evt-20260611-006",
+      "device_id": "660e8400-e29b-41d4-a716-446655440001",
+      "padtec_device_id": "device-sao-001-rack-a3-shelf-2-slot-6",
+      "type": "MEASUREMENT",
+      "padtec_type": "OPTICAL_POWER_TREND_ANALYSIS",
+      "timestamp": "2026-06-11T08:00:00Z",
+      "metadata": {
+        "raw_payload": {
+          "type": "POWER_TREND_WARNING",
+          "device_id": "device-sao-001-rack-a3-shelf-2-slot-6",
+          "metric": "rx_power_dbm",
+          "current_value": -19.1,
+          "trend_slope": -0.5,
+          "trend_window_hours": 2,
+          "unit": "dBm/hour",
+          "predicted_breach_time_minutes": 120,
+          "predicted_breach_threshold": -20
+        }
+      },
+      "severity": "MEDIUM",
+      "correlation_group": "cc0e8400-e29b-41d4-a716-446655440000",
+      "created_at": "2026-06-11T08:00:01Z"
+    },
+    {
+      "id": "ll0e8400-e29b-41d4-a716-446655440000",
+      "padtec_event_id": "evt-20260610-005",
+      "device_id": "550e8400-e29b-41d4-a716-446655440000",
+      "padtec_device_id": "device-sao-001-rack-a3-shelf-2-slot-5",
+      "type": "CONFIG_UPDATE",
+      "padtec_type": "CONFIGURATION_PARAMETER_CHANGE",
+      "timestamp": "2026-06-10T14:29:45Z",
+      "metadata": {
+        "raw_payload": {
+          "type": "CONFIGURATION_CHANGE",
+          "device_id": "device-sao-001-rack-a3-shelf-2-slot-5",
+          "parameter": "wavelength_nm",
+          "old_value": 1310,
+          "new_value": 1550,
+          "changed_timestamp": "2026-06-10T14:29:45Z",
+          "changed_by": "ADMIN_USER_001",
+          "change_reason": "Wavelength migration: CWDM 1310 → CWDM 1550"
+        }
+      },
+      "severity": "LOW",
+      "correlation_group": null,
+      "created_at": "2026-06-10T14:29:46Z"
+    },
+    {
+      "id": "mm0e8400-e29b-41d4-a716-446655440000",
+      "padtec_event_id": "evt-20260610-004",
+      "device_id": "550e8400-e29b-41d4-a716-446655440000",
+      "padtec_device_id": "device-sao-001-rack-a3-shelf-2-slot-5",
+      "type": "HEARTBEAT",
+      "padtec_type": "DEVICE_HEARTBEAT",
+      "timestamp": "2026-06-10T14:25:00Z",
+      "metadata": {
+        "raw_payload": {
+          "type": "HEARTBEAT",
+          "device_id": "device-sao-001-rack-a3-shelf-2-slot-5",
+          "status": "online",
+          "reported_timestamp": "2026-06-10T14:25:00Z",
+          "received_timestamp": "2026-06-10T14:25:01Z",
+          "sequence_number": 12345
+        }
+      },
+      "severity": "INFO",
+      "correlation_group": null,
+      "created_at": "2026-06-10T14:25:01Z"
+    }
+  ]
+}
