@@ -1,20 +1,39 @@
 # K3G Optical NOC Copilot — Status & Blockers
 
 **Last Updated:** 2026-06-11 (Fase 0.5)  
-**Current Issue:** KGS-73
+**Current Issue:** KGS-59 (resumed) + KGS-73 (pending)
 
 ---
 
-## Fase 0.5 Progress (Architecture Freeze & Smart API Discovery)
+## Fase 0 + 0.5 Progress (APIs Documented + Security Issue)
 
-**Status:** 🔴 BLOCKED — awaiting Padtec Smart API staging access
+**Status:** 🟡 IN_PROGRESS — Phase 0 done, Phase 0.5 waiting for token rotation
+
+### Critical Security Issue ⚠️
+
+**Smart API Token Exposed (2026-06-11 02:46 UTC)**
+- Status: Documented in issue comment
+- Action: SECURITY_ENGINEER must rotate immediately
+- Impact: Token compromised, needs Vault storage
+- Blockers: Phase 1 cannot start until token rotated
+
+**Owner:** SECURITY_ENGINEER  
+**Timeline:** ASAP (rotate within 24h)
 
 ### What's Done ✅
 
-- [PHASE_0_5_PLAN.md](./PHASE_0_5_PLAN.md) — 8 mandatory discovery issues specified
+**Fase 0 (Complete):**
+- ✅ 13 Boards created in Paperclip
+- ✅ 13 Agents created in Paperclip
+- ✅ 12 Documentation files (3529 lines)
+- ✅ Git: 6 commits (OPERATING_MODEL, BOARDS, AGENTS, RACI, TOOLS, MEMORY, ROADMAP, GOVERNANCE, etc)
+
+**Fase 0.5 (In Progress):**
+- ✅ [CONFIG.md](./CONFIG.md) — API endpoints (Paperclip, Smart API)
+- ✅ [CREDENTIALS.md](./CREDENTIALS.md) — Secure credential management via Vault
+- [PHASE_0_5_PLAN.md](./PHASE_0_5_PLAN.md) — 8 mandatory discovery issues (pending from KGS-73)
 - [KGS_73_HANDOFF.md](./KGS_73_HANDOFF.md) — CTO delegation guide
-- ✅ 6 document skeletons created (Tasks 3–8, awaiting Task 1 data payload)
-- Git: Committed Phase 0.5 planning documents
+- Git: Committed API configuration docs
 
 ### Current Blockers 🔴
 
