@@ -7,25 +7,39 @@
 
 ## Fase 0.5 Progress (Architecture Freeze & Smart API Discovery)
 
-**Status:** 🟡 PLANNING COMPLETE → CTO DELEGATION
+**Status:** 🔴 BLOCKED — awaiting Padtec Smart API staging access
 
 ### What's Done ✅
 
 - [PHASE_0_5_PLAN.md](./PHASE_0_5_PLAN.md) — 8 mandatory discovery issues specified
 - [KGS_73_HANDOFF.md](./KGS_73_HANDOFF.md) — CTO delegation guide
+- ✅ 6 document skeletons created (Tasks 3–8, awaiting Task 1 data payload)
 - Git: Committed Phase 0.5 planning documents
 
-### What's Next (CTO Action)
+### Current Blockers 🔴
 
-1. Read PHASE_0_5_PLAN.md
-2. Create 8 subtasks in Paperclip KGS-73
-3. Assign per plan recommendations
-4. Monitor execution (Week 1-4)
-5. Coordinate 4-stakeholder approval gate
+**Primary Blocker:** Padtec Smart API staging access not yet provisioned
+- Owner: SMARTAPI_ENGINEER
+- Action: Contact Padtec support for staging credentials (API key, endpoint)
+- Timeline: 1–3 business days from request
 
-### Blocker
+**Secondary Blocker:** Paperclip API server unreachable
+- Domain: paperclip.devops.k3gsolutions.com.br:3100
+- Error: Connection refused (2026-06-11 02:45 UTC)
+- Impact: Cannot post Paperclip comments or create subtasks via API
+- Workaround: Using file-based documentation + git commits
 
-Paperclip API inaccessible → using file-based planning workaround (same as Fase 0)
+### What's Next (CTO Action - Unblock Path)
+
+1. ✅ Verified localhost:3100 (Paperclip UI, not Smart API)
+2. ✅ Confirmed no local Smart API instance
+3. ⏳ Wait for SMARTAPI_ENGINEER → Padtec credentials
+4. ⏳ Restore Paperclip API connectivity
+5. Create 8 subtasks in Paperclip KGS-73 (blocked on API restore)
+6. Monitor execution (Week 1-4)
+7. Coordinate 4-stakeholder approval gate
+
+**ETA to Unblock:** +3–5 days (dependent on Padtec + infrastructure response)
 
 ---
 

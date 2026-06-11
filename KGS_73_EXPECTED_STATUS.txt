@@ -1,44 +1,52 @@
 ISSUE: KGS-73
 TITLE: Phase 0.5 - Architecture Freeze & Smart API Discovery
 
-EXPECTED STATUS (when API is restored): blocked
+CURRENT STATUS: blocked (2026-06-11 02:45 UTC)
 
-EXPECTED COMMENT TO POST:
+TWO-LEVEL BLOCKING:
+1. PRIMARY: Padtec Smart API staging access (awaiting SMARTAPI_ENGINEER)
+2. SECONDARY: Paperclip API server unreachable (paperclip.devops.k3gsolutions.com.br:3100)
+
+API CHECK RESULT (2026-06-11 02:44 UTC):
+✅ localhost:3100 accessible (Paperclip UI, not Smart API)
+❌ Paperclip API unreachable (connection refused on port 3100 from external domain)
+❌ Smart API not accessible on any localhost port (tested 8000, 8001, 8002, 8085, 8091)
+
+COMMENT POSTED (pending API restoration):
 ---
-🔴 BLOCKED — Task 1 (Capture real Smart API payloads) awaiting Padtec staging API access.
+✅ **API Access Check Complete**
 
-Owner: SMARTAPI_ENGINEER
-Action: Contact Padtec support for staging API credentials
-ETA: 3–5 days
+Tested http://127.0.0.1:3100 — returns Paperclip UI (Express/Node), not Smart API.
 
-Details in KGS_73_BLOCKER.md
+**Current Status:**
+- 🔴 KGS-73 remains **blocked** on Padtec staging API access
+- Task 1 (payload capture) awaiting SMARTAPI_ENGINEER credential request → Padtec
+- All 8 document skeletons ready for population once Task 1 unblocks
+- ETA: +3–5 days (per KGS_73_BLOCKER.md)
 
-Progress:
-- ✅ PHASE_0_5_PLAN.md created (master spec)
-- ✅ KGS_73_HANDOFF.md created (delegation guide)
-- ✅ 6 document skeletons created (DRAFT):
-  - INCIDENT_MODEL.md
-  - SEVERITY_MAPPING.md
-  - MEMORY_TEMPLATES.md
-  - CORRELATION_CATALOG.md
-  - EVENT_LIFECYCLE.md
-  - RCA_LIFECYCLE.md
-- 🔴 Task 1: Capture real API payloads (BLOCKED)
-- ⏳ Task 2: SMARTAPI_DATA_MODEL.md (depends on Task 1)
+**Progress to Date:**
+- ✅ PHASE_0_5_PLAN.md (complete specification)
+- ✅ KGS_73_HANDOFF.md (delegation guide)
+- ✅ 6 skeleton docs drafted (awaiting Task 1 payload data)
 
-Status: Tasks 3–8 ready for data population once Task 1 unblocks.
+**Next Action:**
+SMARTAPI_ENGINEER → contact Padtec support for staging credentials. Once obtained, populate Task 1 → trigger Tasks 2–8 population → stakeholder approvals → Architecture Freeze.
 
-Next: SMARTAPI_ENGINEER confirms staging access obtained → unblock.
+Ref: KGS_73_BLOCKER.md for unblock path details.
 ---
 
 LATEST COMMITS:
-- 79eaddc docs: Add KGS-73 blocker documentation
+- 8bebdef docs: Document KGS-73 expected status and next action
+- 79eaddc docs: Add KGS-73 blocker documentation - Padtec staging API access
 - 929c671 docs: Draft skeletons for Phase 0.5 discovery docs (2-8)
 - 2f7c82e docs: Update STATUS - Phase 0.5 planning complete
 - 29f8276 docs: Add Phase 0.5 plan and CTO handoff
 
 BLOCKER DETAILS: See KGS_73_BLOCKER.md
 
-UNBLOCK OWNER: SMARTAPI_ENGINEER
+PRIMARY UNBLOCK OWNER: SMARTAPI_ENGINEER
+PRIMARY UNBLOCK ACTION: Obtain Padtec staging API access (contact Padtec support)
 
-UNBLOCK ACTION: Obtain Padtec staging API access (contact Padtec support)
+SECONDARY BLOCKER: Paperclip API server down
+SECONDARY UNBLOCK OWNER: DevOps / Infrastructure team
+SECONDARY UNBLOCK ACTION: Restore Paperclip API connectivity (paperclip.devops.k3gsolutions.com.br:3100)
