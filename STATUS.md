@@ -1,7 +1,31 @@
 # K3G Optical NOC Copilot — Status & Blockers
 
-**Last Updated:** 2026-01-15 (Fase 0)  
-**Issue:** KGS-59
+**Last Updated:** 2026-06-11 (Fase 0.5)  
+**Current Issue:** KGS-73
+
+---
+
+## Fase 0.5 Progress (Architecture Freeze & Smart API Discovery)
+
+**Status:** 🟡 PLANNING COMPLETE → CTO DELEGATION
+
+### What's Done ✅
+
+- [PHASE_0_5_PLAN.md](./PHASE_0_5_PLAN.md) — 8 mandatory discovery issues specified
+- [KGS_73_HANDOFF.md](./KGS_73_HANDOFF.md) — CTO delegation guide
+- Git: Committed Phase 0.5 planning documents
+
+### What's Next (CTO Action)
+
+1. Read PHASE_0_5_PLAN.md
+2. Create 8 subtasks in Paperclip KGS-73
+3. Assign per plan recommendations
+4. Monitor execution (Week 1-4)
+5. Coordinate 4-stakeholder approval gate
+
+### Blocker
+
+Paperclip API inaccessible → using file-based planning workaround (same as Fase 0)
 
 ---
 
