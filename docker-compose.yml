@@ -1,0 +1,125 @@
+services:
+  postgres-timescale:
+    image: timescale/timescaledb:latest-pg16
+    container_name: k3g-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-k3g_noc}
+      POSTGRES_USER: ${POSTGRES_USER:-k3g}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-k3g} -d ${POSTGRES_DB:-k3g_noc}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: k3g-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: k3g-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres-timescale:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  collector:
+    build:
+      context: .
+      dockerfile: apps/collector/Dockerfile
+    container_name: k3g-collector
+    network_mode: host
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: localhost
+    depends_on:
+      api:
+        condition: service_started
+      postgres-timescale:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  correlation-worker:
+    build:
+      context: .
+      dockerfile: apps/correlation-worker/Dockerfile
+    container_name: k3g-correlation-worker
+    env_file:
+      - .env
+    environment:
+      AUTO_CREATE_INCIDENT: ${AUTO_CREATE_INCIDENT:-false}
+      CORRELATION_POLL_SECONDS: ${CORRELATION_POLL_SECONDS:-30}
+    depends_on:
+      api:
+        condition: service_started
+      postgres-timescale:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: apps/dashboard/Dockerfile
+    container_name: k3g-dashboard
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    environment:
+      # Empty VITE_API_URL → browser uses relative /api paths via Vite proxy.
+      VITE_API_URL: ""
+      API_PROXY_TARGET: http://api:8000
+    depends_on:
+      - api
+
+  grafana:
+    image: grafana/grafana:11.0.0
+    container_name: k3g-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-changeme}
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
+  redis_data:
+  grafana_data:
