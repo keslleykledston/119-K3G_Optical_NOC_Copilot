@@ -1,0 +1,44 @@
+ISSUE: KGS-73
+TITLE: Phase 0.5 - Architecture Freeze & Smart API Discovery
+
+EXPECTED STATUS (when API is restored): blocked
+
+EXPECTED COMMENT TO POST:
+---
+🔴 BLOCKED — Task 1 (Capture real Smart API payloads) awaiting Padtec staging API access.
+
+Owner: SMARTAPI_ENGINEER
+Action: Contact Padtec support for staging API credentials
+ETA: 3–5 days
+
+Details in KGS_73_BLOCKER.md
+
+Progress:
+- ✅ PHASE_0_5_PLAN.md created (master spec)
+- ✅ KGS_73_HANDOFF.md created (delegation guide)
+- ✅ 6 document skeletons created (DRAFT):
+  - INCIDENT_MODEL.md
+  - SEVERITY_MAPPING.md
+  - MEMORY_TEMPLATES.md
+  - CORRELATION_CATALOG.md
+  - EVENT_LIFECYCLE.md
+  - RCA_LIFECYCLE.md
+- 🔴 Task 1: Capture real API payloads (BLOCKED)
+- ⏳ Task 2: SMARTAPI_DATA_MODEL.md (depends on Task 1)
+
+Status: Tasks 3–8 ready for data population once Task 1 unblocks.
+
+Next: SMARTAPI_ENGINEER confirms staging access obtained → unblock.
+---
+
+LATEST COMMITS:
+- 79eaddc docs: Add KGS-73 blocker documentation
+- 929c671 docs: Draft skeletons for Phase 0.5 discovery docs (2-8)
+- 2f7c82e docs: Update STATUS - Phase 0.5 planning complete
+- 29f8276 docs: Add Phase 0.5 plan and CTO handoff
+
+BLOCKER DETAILS: See KGS_73_BLOCKER.md
+
+UNBLOCK OWNER: SMARTAPI_ENGINEER
+
+UNBLOCK ACTION: Obtain Padtec staging API access (contact Padtec support)
