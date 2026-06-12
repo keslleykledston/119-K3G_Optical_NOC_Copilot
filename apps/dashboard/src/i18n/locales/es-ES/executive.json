@@ -1,0 +1,41 @@
+{
+  "title": "Panel Ejecutivo",
+  "subtitle": "Gestión · disponibilidad · SLA · MTTR · MTBF",
+  "export": {
+    "csv": "CSV",
+    "pdf": "PDF",
+    "exporting": "Exportando…"
+  },
+  "kpis": {
+    "incidents": "Incidentes",
+    "mtta": "MTTA",
+    "mttr": "MTTR",
+    "mtbf": "MTBF",
+    "slaMet": "SLA cumplido",
+    "slaBreached": "SLA incumplido"
+  },
+  "charts": {
+    "availability": "Disponibilidad",
+    "availabilitySeries": "disponibilidad",
+    "incidentsByPriority": "Incidentes por prioridad",
+    "slaByPriority": "SLA por prioridad",
+    "slaMet": "cumplido",
+    "slaBreached": "incumplido",
+    "incidentsByMonth": "Incidentes por mes"
+  },
+  "panels": {
+    "rcaTopCauses": "RCA · Principales causas",
+    "knowledgeRunbooks": "Conocimiento y Runbooks",
+    "published": "Publicados",
+    "created": "Creados",
+    "proactiveHealth": "Salud Proactiva",
+    "alertsCreated": "Creadas",
+    "alertsResolved": "Resueltas",
+    "topSites": "Top sitios",
+    "executions": "ejecuciones"
+  },
+  "dateRange": {
+    "from": "Desde",
+    "to": "Hasta"
+  }
+}

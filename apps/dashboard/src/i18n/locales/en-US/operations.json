@@ -1,0 +1,20 @@
+{
+  "title": "NOC Operations",
+  "subtitle": "Multi-analyst · SLA · operational queues",
+  "stats": {
+    "unassigned": "Unassigned",
+    "overdue": "Overdue (SLA)",
+    "avgResponse": "Avg response time",
+    "avgResolution": "Avg resolution time"
+  },
+  "queues": {
+    "unassigned": "Unassigned",
+    "unassignedEmpty": "All active incidents have an analyst.",
+    "overdue": "Overdue",
+    "overdueEmpty": "No incidents with SLA at risk."
+  },
+  "slaByPriority": "SLA by priority",
+  "topAnalysts": "Top analysts",
+  "noAnalystActivity": "No activity recorded.",
+  "analystStats": "{{active}} active · {{actions}} actions"
+}

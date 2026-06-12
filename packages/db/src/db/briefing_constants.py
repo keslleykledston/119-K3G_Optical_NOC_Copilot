@@ -1,0 +1,8 @@
+"""Daily NOC briefing constants (MVP 5.1)."""
+
+DEFAULT_BRIEFING_HOUR = 7
+DEFAULT_BRIEFING_MINUTE = 0
+BRIEFING_WINDOW_MINUTES = 15
+
+GENERATED_BY_SCHEDULER = "daily-briefing-worker"
+GENERATED_BY_API = "api"

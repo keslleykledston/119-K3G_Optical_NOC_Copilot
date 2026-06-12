@@ -1,0 +1,113 @@
+{
+  "title": "Assistente Óptico Autônomo",
+  "description": "Hermes analisa evidências e recomenda — sem executar mudanças",
+  "refresh": "Atualizar",
+  "loading": "Carregando análises…",
+  "confidence": "Confiança",
+  "probableCause": "Causa provável",
+  "similarCases": "Casos semelhantes",
+  "runbook": "Runbook sugerido",
+  "approve": "Aprovar",
+  "reject": "Rejeitar",
+  "advisoryOnly": "Somente consultivo — nenhuma ação automática",
+  "disclaimer": "Hermes NÃO executa mudanças, NÃO altera rede, NÃO fecha nem cria incidentes. Apenas analisa e recomenda.",
+  "sources": "Fontes",
+  "dwdmContext": "Contexto DWDM",
+  "panel": {
+    "title": "Hermes — Análise Autônoma",
+    "empty": "Nenhuma análise autônoma ainda",
+    "viewAll": "Ver todas em /assistant"
+  },
+  "recent": {
+    "title": "Análises recentes",
+    "empty": "Aguardando triggers (P1, P2, correlação ≥85%, RCA)"
+  },
+  "pipeline": {
+    "title": "Pipeline de evidências",
+    "alarm": "Alarme",
+    "correlation": "Correlação",
+    "incident": "Incidente",
+    "similarity": "Casos semelhantes",
+    "knowledge": "Knowledge",
+    "runbook": "Runbook",
+    "hermes": "Hermes Analysis"
+  },
+  "types": {
+    "incident_review": "Revisão de incidente",
+    "risk_assessment": "Avaliação de risco",
+    "rca_suggestion": "Sugestão RCA",
+    "runbook_recommendation": "Recomendação de runbook",
+    "executive_summary": "Resumo executivo",
+    "daily_summary": "Resumo diário"
+  },
+  "status": {
+    "draft": "Rascunho",
+    "approved": "Aprovado",
+    "rejected": "Rejeitado"
+  },
+  "validation": {
+    "title": "Validação Hermes — Shadow Mode",
+    "description": "Observador: analisa, explica e sugere — nunca executa",
+    "shadowBanner": "Modo Shadow ativo. Nenhuma ação automática permitida.",
+    "hermesEnabled": "Hermes ativo",
+    "shadowMode": "Shadow Mode",
+    "minConfidence": "Confiança mínima",
+    "modelStatus": "Status do modelo",
+    "modelOn": "LLM habilitado",
+    "modelOff": "Fallback determinístico",
+    "recentTitle": "Últimas análises",
+    "type": "Tipo",
+    "responseTime": "Tempo",
+    "tokens": "Tokens est.",
+    "model": "Modelo",
+    "empty": "Nenhuma métrica registrada ainda"
+  },
+  "quality": {
+    "title": "Qualidade Hermes",
+    "description": "Confiança, feedback humano e detecção de alucinações",
+    "avgConfidence": "Média de confiança",
+    "avgFeedback": "Média de feedback",
+    "rejected": "Análises rejeitadas",
+    "totalAnalyses": "Total de análises",
+    "topAnalyses": "Top análises",
+    "hallucinations": "Alucinações detectadas",
+    "rejectedList": "Análises rejeitadas",
+    "empty": "Sem análises ainda",
+    "noHallucinations": "Nenhuma alucinação reportada",
+    "flagged": "Marcada como alucinação",
+    "totalReviews": "Revisões de campo",
+    "accuracyGeneral": "Precisão geral",
+    "topErrors": "Principais erros",
+    "topAcertos": "Principais acertos"
+  },
+  "fieldValidation": {
+    "title": "Validação de Campo Hermes",
+    "description": "Precisão por dimensão e evolução das revisões humanas",
+    "general": "Precisão Geral",
+    "topology": "Topologia",
+    "inventory": "Inventário",
+    "impact": "Impacto",
+    "runbook": "Runbook",
+    "rca": "RCA",
+    "evolution": "Evolução — últimos 30 dias",
+    "recentReviews": "Revisões recentes",
+    "type": "Tipo",
+    "verdict": "Veredito",
+    "score": "Pontuação",
+    "comments": "Comentários",
+    "empty": "Nenhuma revisão registrada ainda"
+  },
+  "fieldReview": {
+    "title": "Avaliação de campo",
+    "correct": "Correto",
+    "partial": "Parcial",
+    "incorrect": "Incorreto",
+    "addComment": "Comentário",
+    "commentPlaceholder": "Observações opcionais…",
+    "verdicts": {
+      "ACCURATE": "Correto",
+      "PARTIAL": "Parcial",
+      "INCORRECT": "Incorreto"
+    }
+  }
+}

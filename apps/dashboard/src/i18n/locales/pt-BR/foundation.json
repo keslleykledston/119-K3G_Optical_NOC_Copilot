@@ -1,0 +1,66 @@
+{
+  "loading": "Carregando…",
+  "dataQuality": {
+    "title": "Qualidade de Dados",
+    "scan": "Executar scan",
+    "openFindings": "Findings abertos",
+    "totalFindings": "Total findings",
+    "findings": "Findings"
+  },
+  "services": {
+    "title": "Inventário de Serviços",
+    "customers": "Clientes",
+    "list": "Serviços",
+    "impactLink": "Análise de impacto em clientes"
+  },
+  "customerImpact": {
+    "title": "Impacto em Clientes",
+    "sitePlaceholder": "Código do site (ex: JNDA)",
+    "analyze": "Analisar",
+    "customers": "Clientes afetados",
+    "services": "Serviços afetados",
+    "revenue": "Receita impactada",
+    "sla": "SLA impactado"
+  },
+  "drift": {
+    "title": "Config Drift",
+    "scan": "Detectar drift",
+    "empty": "Nenhum evento de drift detectado."
+  },
+  "refresh": "Atualizar",
+  "abstractionAudit": {
+    "title": "Auditoria de Abstração DWDM",
+    "description": "Validação da abstração topológica e inventário antes do Hermes em produção.",
+    "overall": "Cobertura geral da abstração",
+    "inventory": "Cobertura do inventário",
+    "dependencies": "Cobertura de dependências",
+    "alarms": "Cobertura de alarmes",
+    "runbooks": "Cobertura de runbooks",
+    "topology": "Cobertura de topologia",
+    "roles": "Cobertura de funções",
+    "gaps": "Gaps identificados",
+    "sitesNoInventory": "Sites sem inventário",
+    "missingTypes": "Tipos de placa ausentes",
+    "unmappedAlarms": "Alarmes sem mapeamento",
+    "boardsNoDeps": "Placas sem dependências",
+    "boardTypes": "Tipos de placa",
+    "type": "Tipo",
+    "found": "Encontradas",
+    "noRole": "Sem função",
+    "noDep": "Sem dependência",
+    "alarmMappings": "Mapeamento de alarmes"
+  },
+  "opticalKnowledge": {
+    "title": "Conhecimento DWDM",
+    "description": "Cobertura do inventário óptico consolidado dos documentos de engenharia.",
+    "overall": "Cobertura geral do conhecimento DWDM",
+    "sites": "Sites",
+    "boards": "Placas",
+    "slots": "Slots",
+    "dependencies": "Dependências",
+    "alarms": "Alarmes mapeados",
+    "gaps": "Gaps",
+    "sitesGap": "Sites sem inventário",
+    "noPhysicalId": "Placas sem ID físico"
+  }
+}

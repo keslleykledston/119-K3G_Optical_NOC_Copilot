@@ -1,0 +1,42 @@
+{
+  "title": "Hermes Copilot",
+  "subtitle": "IA de solo lectura sobre datos deterministas del NOC",
+  "llmStatus": {
+    "title": "Estado LLM",
+    "ok": "Operativo",
+    "degraded": "Degradado",
+    "disabled": "LLM deshabilitado o URL no configurada",
+    "unknown": "Desconocido"
+  },
+  "modes": {
+    "ai": "IA",
+    "fallback": "Fallback"
+  },
+  "report": {
+    "confidence": "Confianza",
+    "analysis": "Análisis",
+    "recommendedActions": "Próximas acciones",
+    "sources": "Fuentes"
+  },
+  "incident": {
+    "label": "Incidente",
+    "selectPlaceholder": "Seleccione un incidente…",
+    "recent": "Incidentes recientes"
+  },
+  "actions": {
+    "explainIncident": "Explicar incidente",
+    "generateRcaDraft": "Generar borrador RCA",
+    "nocMessage": "Mensaje NOC"
+  },
+  "question": {
+    "title": "Pregunta",
+    "placeholder": "Ej.: ¿Cuál es el impacto en el backbone?",
+    "submit": "Preguntar"
+  },
+  "response": {
+    "title": "Respuesta",
+    "empty": "Seleccione un incidente y ejecute una acción.",
+    "history": "Historial"
+  },
+  "busy": "Procesando…"
+}

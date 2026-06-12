@@ -1,0 +1,61 @@
+{
+  "title": "NOC Operativo",
+  "subtitle": "Vista en tiempo real de la red óptica Padtec",
+  "errorLoad": "Error al cargar los datos del panel. Compruebe si la API está en línea.",
+  "stats": {
+    "critical": "Críticos",
+    "major": "Major",
+    "minor": "Minor",
+    "warning": "Warning",
+    "totalActive": "Total Activos",
+    "sitesImpacted": "Sitios Impactados",
+    "sitesImpactedHint": "con alarmas activas",
+    "devicesWithAlarms": "Equipos c/ Alarma",
+    "lastCollection": "Última Recolección"
+  },
+  "sections": {
+    "criticalAlarms": "Alarmas Críticas",
+    "healthOverview": "Resumen de Salud",
+    "opticalHealth": "Salud Óptica",
+    "quickLinks": "Acceso Rápido"
+  },
+  "links": {
+    "viewAllAlarms": "Ver todas las alarmas",
+    "viewIncidents": "Ver incidentes",
+    "viewOpticalMap": "Mapa óptico",
+    "viewWarRoom": "War Room"
+  },
+  "health": {
+    "api": "API",
+    "database": "Base de datos",
+    "collector": "Colector",
+    "workers": "Workers"
+  },
+  "opticalRisk": {
+    "title": "Riesgo óptico",
+    "proactiveAlerts": "{{count}} alertas proactivas"
+  },
+  "quickSummary": {
+    "title": "Resumen Rápido",
+    "whatCritical": "¿Qué es crítico?",
+    "alarmsCount": "{{count}} alarmas",
+    "where": "¿Dónde está?",
+    "sitesCount": "{{count}} sitios",
+    "whichDevice": "¿Qué equipo?",
+    "devicesCount": "{{count}} dispositivos",
+    "collectionWorking": "¿Recolección funcionando?",
+    "yes": "Sí",
+    "check": "Verificar"
+  },
+  "criticalAlarms": {
+    "title": "Alarmas Críticas / Major — Ahora",
+    "empty": "Ninguna alarma crítica o major activa"
+  },
+  "healthPanel": {
+    "title": "Salud de la Plataforma",
+    "error": "Error al verificar la salud de los componentes."
+  },
+  "metricsChart": {
+    "noData": "Sin datos en el período"
+  }
+}

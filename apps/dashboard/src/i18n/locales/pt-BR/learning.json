@@ -1,0 +1,20 @@
+{
+  "title": "Aprendizado Operacional",
+  "rebuildPatterns": "Reconstruir padrões",
+  "records": "Registros de aprendizado",
+  "patterns": "Padrões de resolução",
+  "actions": "Ações bem-sucedidas",
+  "topSuccessful": "Top ações bem-sucedidas",
+  "topFailed": "Top ações com falha",
+  "patternsByAlarm": "Padrões por tipo de alarme",
+  "patternsByCorrelation": "Padrões por correlação",
+  "emptyRecords": "Nenhum registro de aprendizado ainda.",
+  "emptyPatterns": "Nenhum padrão de resolução ainda.",
+  "emptyActions": "Nenhuma ação registrada ainda.",
+  "stats": {
+    "records": "Total de registros",
+    "success": "Sucesso",
+    "failure": "Falha",
+    "avgResolution": "Tempo médio de resolução"
+  }
+}

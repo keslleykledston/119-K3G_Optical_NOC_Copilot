@@ -1,0 +1,29 @@
+{
+  "title": "Notificaciones",
+  "preferences": {
+    "title": "Preferencias de notificación",
+    "soundEnabled": "Sonido de alerta",
+    "soundDescription": "Reproducir sonido cuando se detecten nuevos eventos críticos",
+    "emailEnabled": "Notificaciones por correo",
+    "reminderEnabled": "Recordatorios de feedback"
+  },
+  "events": {
+    "incident_created": "Nuevo incidente",
+    "incident_escalated": "Incidente escalado",
+    "incident_reminder": "Recordatorio de incidente",
+    "sla_warning": "SLA próximo al vencimiento",
+    "sla_breached": "SLA incumplido",
+    "alarm_critical": "Alarma crítica",
+    "correlation_detected": "Correlación detectada",
+    "proactive_alert": "Alerta proactiva"
+  },
+  "toast": {
+    "dismiss": "Cerrar notificación",
+    "viewResource": "Ver detalles"
+  },
+  "feedback": {
+    "required": "Feedback pendiente",
+    "prompt": "Este incidente requiere feedback del analista"
+  },
+  "empty": "No hay notificaciones pendientes"
+}

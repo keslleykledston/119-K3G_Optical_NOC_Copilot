@@ -1,0 +1,39 @@
+{
+  "title": "Runbooks",
+  "subtitle": "Standardized troubleshooting templates · {{count}} templates",
+  "executions": "Executions",
+  "searchPlaceholder": "Search templates…",
+  "steps": "{{count}} steps",
+  "noResults": "No templates found.",
+  "notFound": "Template not found.",
+  "executeRunbook": "Execute runbook",
+  "detail": {
+    "description": "Description",
+    "steps": "Steps",
+    "stepsHeading": "Steps ({{count}})",
+    "stepNumber": "Step {{number}}",
+    "startExecution": "Start execution",
+    "relatedCorrelations": "Related correlations"
+  },
+  "executionsPage": {
+    "title": "Runbook Executions",
+    "subtitle": "Troubleshooting history · {{count}} executions",
+    "status": "Execution status",
+    "allStatus": "All statuses",
+    "startedAt": "Started",
+    "completedAt": "Completed",
+    "runBy": "Run by",
+    "by": "By:",
+    "stepProgress": "Step {{current}}/{{total}} ({{completed}} completed)",
+    "linkedIncident": "Linked incident",
+    "noResults": "No executions found.",
+    "noExecutions": "No executions recorded."
+  },
+  "executionStatus": {
+    "pending": "Pending",
+    "in_progress": "In progress",
+    "completed": "Completed",
+    "failed": "Failed",
+    "cancelled": "Cancelled"
+  }
+}

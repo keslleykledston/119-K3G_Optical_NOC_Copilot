@@ -1,0 +1,113 @@
+{
+  "title": "Autonomous Optical Assistant",
+  "description": "Hermes analyzes evidence and recommends — never executes changes",
+  "refresh": "Refresh",
+  "loading": "Loading analyses…",
+  "confidence": "Confidence",
+  "probableCause": "Probable cause",
+  "similarCases": "Similar cases",
+  "runbook": "Suggested runbook",
+  "approve": "Approve",
+  "reject": "Reject",
+  "advisoryOnly": "Advisory only — no automatic actions",
+  "disclaimer": "Hermes does NOT execute changes, alter the network, or close/create incidents. Analysis and recommendations only.",
+  "sources": "Sources",
+  "dwdmContext": "DWDM context",
+  "panel": {
+    "title": "Hermes — Autonomous Analysis",
+    "empty": "No autonomous analysis yet",
+    "viewAll": "View all at /assistant"
+  },
+  "recent": {
+    "title": "Recent analyses",
+    "empty": "Waiting for triggers (P1, P2, correlation ≥85%, RCA)"
+  },
+  "pipeline": {
+    "title": "Evidence pipeline",
+    "alarm": "Alarm",
+    "correlation": "Correlation",
+    "incident": "Incident",
+    "similarity": "Similar cases",
+    "knowledge": "Knowledge",
+    "runbook": "Runbook",
+    "hermes": "Hermes Analysis"
+  },
+  "types": {
+    "incident_review": "Incident review",
+    "risk_assessment": "Risk assessment",
+    "rca_suggestion": "RCA suggestion",
+    "runbook_recommendation": "Runbook recommendation",
+    "executive_summary": "Executive summary",
+    "daily_summary": "Daily summary"
+  },
+  "status": {
+    "draft": "Draft",
+    "approved": "Approved",
+    "rejected": "Rejected"
+  },
+  "validation": {
+    "title": "Hermes Validation — Shadow Mode",
+    "description": "Observer: analyzes, explains, suggests — never executes",
+    "shadowBanner": "Shadow mode active. No automatic actions allowed.",
+    "hermesEnabled": "Hermes enabled",
+    "shadowMode": "Shadow Mode",
+    "minConfidence": "Min confidence",
+    "modelStatus": "Model status",
+    "modelOn": "LLM enabled",
+    "modelOff": "Deterministic fallback",
+    "recentTitle": "Latest analyses",
+    "type": "Type",
+    "responseTime": "Response time",
+    "tokens": "Est. tokens",
+    "model": "Model",
+    "empty": "No metrics recorded yet"
+  },
+  "quality": {
+    "title": "Hermes Quality",
+    "description": "Confidence, human feedback, and hallucination detection",
+    "avgConfidence": "Avg confidence",
+    "avgFeedback": "Avg feedback",
+    "rejected": "Rejected analyses",
+    "totalAnalyses": "Total analyses",
+    "topAnalyses": "Top analyses",
+    "hallucinations": "Hallucinations detected",
+    "rejectedList": "Rejected analyses",
+    "empty": "No analyses yet",
+    "noHallucinations": "No hallucinations reported",
+    "flagged": "Flagged as hallucination",
+    "totalReviews": "Field reviews",
+    "accuracyGeneral": "General accuracy",
+    "topErrors": "Top errors",
+    "topAcertos": "Top accurate"
+  },
+  "fieldValidation": {
+    "title": "Hermes Field Validation",
+    "description": "Dimension accuracy and human review evolution",
+    "general": "General Accuracy",
+    "topology": "Topology",
+    "inventory": "Inventory",
+    "impact": "Impact",
+    "runbook": "Runbook",
+    "rca": "RCA",
+    "evolution": "Evolution — last 30 days",
+    "recentReviews": "Recent reviews",
+    "type": "Type",
+    "verdict": "Verdict",
+    "score": "Score",
+    "comments": "Comments",
+    "empty": "No reviews recorded yet"
+  },
+  "fieldReview": {
+    "title": "Field review",
+    "correct": "Correct",
+    "partial": "Partial",
+    "incorrect": "Incorrect",
+    "addComment": "Comment",
+    "commentPlaceholder": "Optional notes…",
+    "verdicts": {
+      "ACCURATE": "Correct",
+      "PARTIAL": "Partial",
+      "INCORRECT": "Incorrect"
+    }
+  }
+}

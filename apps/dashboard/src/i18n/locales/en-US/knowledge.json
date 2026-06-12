@@ -1,0 +1,46 @@
+{
+  "title": "Knowledge Base",
+  "subtitle": "Resolved incidents and relevant correlations · {{count}} records",
+  "newKnowledge": "New knowledge",
+  "searchPlaceholder": "Search title, summary, cause…",
+  "filters": {
+    "source": "Source",
+    "allSources": "All sources"
+  },
+  "sources": {
+    "incident": "Incident",
+    "correlation": "Correlation",
+    "manual": "Manual"
+  },
+  "noResults": "No records found.",
+  "notFound": "Record not found.",
+  "invalidId": "Invalid ID.",
+  "noSite": "no site",
+  "detail": {
+    "summary": "Summary",
+    "rootCause": "Root cause",
+    "resolution": "Resolution",
+    "relatedIncidents": "Related incidents",
+    "relatedCorrelations": "Related correlations",
+    "publish": "Publish",
+    "archive": "Archive",
+    "edit": "Edit knowledge",
+    "associations": "Associations",
+    "noAssociations": "No associations.",
+    "saveAndPublish": "Save and publish",
+    "saveDraft": "Save draft",
+    "updatedAt": "Updated {{date}}",
+    "incidentLink": "Incident {{id}}…",
+    "correlationLink": "Correlation {{id}}…",
+    "alarmLink": "Alarm {{id}}…",
+    "meta": "{{source}} · {{status}} · {{site}}"
+  },
+  "form": {
+    "title": "Title",
+    "summary": "Summary",
+    "rootCause": "Root cause",
+    "resolution": "Resolution",
+    "tags": "Tags",
+    "tagsPlaceholder": "Comma-separated"
+  }
+}

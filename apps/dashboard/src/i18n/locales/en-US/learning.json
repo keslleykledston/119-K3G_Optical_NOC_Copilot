@@ -1,0 +1,20 @@
+{
+  "title": "Operational Learning",
+  "rebuildPatterns": "Rebuild patterns",
+  "records": "Learning records",
+  "patterns": "Resolution patterns",
+  "actions": "Successful actions",
+  "topSuccessful": "Top successful actions",
+  "topFailed": "Top failed actions",
+  "patternsByAlarm": "Patterns by alarm type",
+  "patternsByCorrelation": "Patterns by correlation type",
+  "emptyRecords": "No learning records yet.",
+  "emptyPatterns": "No resolution patterns yet.",
+  "emptyActions": "No registered actions yet.",
+  "stats": {
+    "records": "Total records",
+    "success": "Successful",
+    "failure": "Failed",
+    "avgResolution": "Avg resolution time"
+  }
+}

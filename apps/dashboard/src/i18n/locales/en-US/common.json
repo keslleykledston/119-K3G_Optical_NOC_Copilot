@@ -1,0 +1,406 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "alarms": "Alarms",
+    "devices": "Devices",
+    "metrics": "Metrics",
+    "opticalMap": "Optical Map",
+    "geoMaps": "GeoMaps",
+    "opticalInventory": "Optical Inventory",
+    "opticalHealth": "Optical Health",
+    "systemHealth": "System Health",
+    "incidents": "Incidents",
+    "operations": "Operations",
+    "warRoom": "War Room",
+    "executive": "Executive",
+    "correlations": "Correlations",
+    "eventGroups": "Event Groups",
+    "knowledge": "Knowledge",
+    "runbooks": "Runbooks",
+    "rca": "RCA",
+    "cases": "Cases",
+    "aiCopilot": "AI Copilot",
+    "assistant": "Autonomous Assistant",
+    "assistantValidation": "Hermes Validation",
+    "assistantFieldValidation": "Field Validation",
+    "assistantQuality": "Hermes Quality",
+    "briefings": "Daily Briefing",
+    "dataQuality": "Data Quality",
+    "services": "Services",
+    "customerImpact": "Customer Impact",
+    "drift": "Config Drift",
+    "learning": "Operational Learning",
+    "abstractionAudit": "DWDM Audit",
+    "opticalKnowledge": "DWDM Knowledge",
+    "audit": "Audit",
+    "users": "Users",
+    "integrations": "Integrations"
+  },
+  "layout": {
+    "brand": "K3G NOC",
+    "subtitle": "Optical Copilot",
+    "footer": "Read-only · Auto-refresh 30s"
+  },
+  "sound": {
+    "enabled": "NOC sound on",
+    "disabled": "Enable NOC sound",
+    "enableTitle": "Enable NOC sound",
+    "disableTitle": "Disable NOC sound"
+  },
+  "actions": {
+    "save": "Save",
+    "close": "Close",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "search": "Search",
+    "filter": "Filter",
+    "refresh": "Refresh",
+    "export": "Export",
+    "assign": "Take ownership",
+    "release": "Release",
+    "acknowledge": "Acknowledge",
+    "previous": "Previous",
+    "next": "Next",
+    "open": "Open",
+    "view": "View",
+    "download": "Download",
+    "submit": "Submit",
+    "confirm": "Confirm",
+    "back": "Back",
+    "exit": "Exit",
+    "explain": "Explain",
+    "ask": "Ask"
+  },
+  "loading": "Loading…",
+  "noData": "No data available",
+  "empty": "—",
+  "error": {
+    "generic": "An unexpected error occurred",
+    "loadFailed": "Failed to load data",
+    "apiOffline": "Check if the API is online"
+  },
+  "pagination": {
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page",
+    "of": "of",
+    "showing": "Showing {{from}}–{{to}} of {{total}}"
+  },
+  "periods": {
+    "24h": "24h",
+    "today": "Today",
+    "7d": "7 days",
+    "30d": "30 days",
+    "custom": "Custom"
+  },
+  "status": {
+    "NEW": "New",
+    "CORRELATED": "Correlated",
+    "INVESTIGATING": "Investigating",
+    "IDENTIFIED": "Identified",
+    "RESOLVED": "Resolved",
+    "CLOSED": "Closed",
+    "draft": "Draft",
+    "review": "Review",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "published": "Published",
+    "archived": "Archived",
+    "in_progress": "In progress",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "active": "Active",
+    "cleared": "Cleared",
+    "ok": "OK",
+    "warning": "Warning",
+    "error": "Error",
+    "unknown": "Unknown"
+  },
+  "priority": {
+    "P1": "P1",
+    "P2": "P2",
+    "P3": "P3",
+    "P4": "P4",
+    "label": "Priority",
+    "all": "All priorities"
+  },
+  "sla": {
+    "label": "SLA",
+    "on_track": "On track",
+    "warning": "At risk",
+    "response_breached": "Response breached",
+    "resolution_breached": "Resolution breached",
+    "met": "Met",
+    "overdue": "Overdue",
+    "response": "Response",
+    "resolution": "Resolution"
+  },
+  "severity": {
+    "critical": "Critical",
+    "major": "Major",
+    "minor": "Minor",
+    "warning": "Warning",
+    "info": "Info"
+  },
+  "language": {
+    "label": "Language",
+    "pt-BR": "Português (Brasil)",
+    "en-US": "English (US)",
+    "es-ES": "Español (España)"
+  },
+  "table": {
+    "id": "ID",
+    "title": "Title",
+    "status": "Status",
+    "site": "Site",
+    "priority": "Priority",
+    "assignee": "Assignee",
+    "createdAt": "Created",
+    "updatedAt": "Updated",
+    "openedAt": "Opened",
+    "type": "Type",
+    "source": "Source",
+    "tags": "Tags",
+    "confidence": "Confidence",
+    "rule": "Rule",
+    "alarms": "Alarms",
+    "feedback": "Feedback",
+    "category": "Category",
+    "actions": "Actions"
+  },
+  "filters": {
+    "all": "All",
+    "status": "Status",
+    "sitePlaceholder": "Site (e.g. JNDA)"
+  },
+  "units": {
+    "minutes": "min",
+    "hours": "h",
+    "percent": "%",
+    "alarmsShort": "al."
+  },
+  "refresh": {
+    "updatedAt": "Updated {{time}}",
+    "fetching": "Refreshing…",
+    "autoRefresh": "Auto-refresh 30s"
+  },
+  "tenant": {
+    "label": "Tenant",
+    "active": "Active tenant"
+  },
+  "login": {
+    "title": "K3G NOC — Login",
+    "description": "JWT authentication will be implemented in MVP 2. No token in localStorage.",
+    "submit": "Sign in (coming soon)"
+  },
+  "underConstruction": "Under construction — MVP in development",
+  "pages": {
+    "alarms": {
+      "title": "Alarms",
+      "subtitle": "{{count}} alarms found",
+      "quickSearch": "Quick search…",
+      "severity": "Severity",
+      "device": "Device",
+      "type": "Type",
+      "site": "Site",
+      "errorLoad": "Failed to load alarms.",
+      "noResults": "No alarms found",
+      "noResultsHint": "Adjust filters or wait for the next collection.",
+      "columns": {
+        "severity": "Severity",
+        "friendlyName": "Friendly name",
+        "site": "Site",
+        "device": "Device",
+        "type": "Type",
+        "resource": "Resource",
+        "port": "Port",
+        "firstSeen": "First seen",
+        "lastSeen": "Last seen"
+      }
+    },
+    "devices": {
+      "title": "Devices",
+      "subtitle": "{{count}} monitored devices",
+      "inventorySubtitle": "{{count}} devices in inventory",
+      "search": "Search by name or site…",
+      "filterBySite": "Filter by site…",
+      "errorLoad": "Failed to load devices.",
+      "noResults": "No devices found",
+      "columns": {
+        "site": "Site",
+        "hostname": "Hostname / UID",
+        "activeAlarms": "Active Alarms",
+        "lastContact": "Last Contact",
+        "ports": "Ports",
+        "measurements": "Measurements"
+      }
+    },
+    "metrics": {
+      "title": "Metrics",
+      "subtitle": "Active alarm distribution · 24h events: {{count}}",
+      "errorLoad": "Failed to load metrics.",
+      "bySeverity": "Alarms by Severity (active)",
+      "bySite": "Alarms by Site (active)",
+      "byDevice": "Alarms by Device (active)",
+      "byType": "Alarms by Type (active)",
+      "eventsTimeline": "Events per hour (24h)",
+      "operationalNote": {
+        "title": "Operational note",
+        "line1Before": "Charts reflect",
+        "line1Active": "active",
+        "line1After": "alarms at the moment.",
+        "line2": "Event counter includes transitions (RAISED/UPDATED/CLEARED) in the last 24 hours."
+      }
+    },
+    "opticalMap": {
+      "title": "DWDM Optical Map",
+      "subtitle": "INFORR backbone — Manaus → Boa Vista · {{count}} sites",
+      "errorLoad": "Failed to load topology. Run make migrate and make seed-topology.",
+      "backbone": "Main backbone",
+      "selectSite": "Select a backbone site to view neighbors, boards, and dependencies.",
+      "sequence": "Seq.",
+      "statusLabel": "Status",
+      "neighbors": "Neighbors",
+      "noNeighbors": "No direct neighbors.",
+      "neighborDetail": "{{distance}} km · {{direction}}",
+      "neighborAlarms": "{{count}} alarms · {{linkStatus}}",
+      "boards": "Boards",
+      "boardsCount": "Boards ({{count}})",
+      "noBoards": "No boards registered.",
+      "dependencies": "Dependencies",
+      "activeAlarms": "Active alarms",
+      "activeAlarmsCount": "Active alarms ({{count}})",
+      "alarmCount": "{{count}} alarm",
+      "alarmCount_plural": "{{count}} alarms",
+      "legend": {
+        "ok": "OK",
+        "warning": "Warning (1-2 alarms)",
+        "critical": "Critical (3+ alarms)",
+        "degradation": "Proactive degradation"
+      }
+    },
+    "opticalInventory": {
+      "title": "Optical Inventory",
+      "subtitle": "DWDM operational context — boards, roles, and dependencies",
+      "allSites": "All sites",
+      "search": "Search board or site…",
+      "filterPlaceholder": "Filter board, model, or role…",
+      "errorLoad": "Failed to load optical inventory.",
+      "noResults": "No boards found",
+      "stats": {
+        "subracks": "Subracks",
+        "boards": "Boards",
+        "activeAlarms": "Active alarms"
+      },
+      "columns": {
+        "site": "Site",
+        "subrack": "Subrack",
+        "slot": "Slot",
+        "board": "Board",
+        "physicalId": "Physical ID",
+        "model": "Model",
+        "role": "Role",
+        "function": "Function",
+        "direction": "Optical direction",
+        "sideA": "Side A",
+        "sideB": "Side B",
+        "dependencies": "Dependencies"
+      },
+      "inventoryAlarms": "Alarms with inventory context",
+      "fields": {
+        "site": "Site",
+        "role": "Role",
+        "board": "Board",
+        "dependencies": "Dependencies"
+      }
+    },
+    "opticalHealth": {
+      "title": "Proactive Optical Health",
+      "subtitle": "Deterministic detection · RX/FEC/BER · 24h/2h baseline",
+      "errorLoad": "Failed to load optical health.",
+      "runCheck": "Run analysis",
+      "runNow": "Run now",
+      "running": "Running…",
+      "stats": {
+        "sitesAtRisk": "Sites at risk",
+        "openAlerts": "Open alerts",
+        "critical": "Critical",
+        "degradingMetrics": "Degrading metrics"
+      },
+      "proactiveAlerts": "Proactive alerts",
+      "noProactiveAlerts": "No proactive alerts at the moment.",
+      "recentChecks": "Recent checks",
+      "trends": "Trends (30 min)",
+      "port": "port",
+      "acknowledge": "Acknowledge",
+      "resolve": "Resolve",
+      "explainRisk": "Explain risk",
+      "similarCases": "Similar cases: {{count}}"
+    },
+    "systemHealth": {
+      "title": "System Health",
+      "subtitle": "Operational readiness · workers · migrations",
+      "checkedAt": "Checked at {{time}}",
+      "overallStatus": "Overall status",
+      "errorLoad": "Failed to load system health.",
+      "configAlerts": "Configuration alerts",
+      "recentErrors": "Recent errors (audit)",
+      "noErrors": "No recent errors.",
+      "lastCycles": "Last cycles",
+      "lastCyclesLabels": {
+        "collector": "Collector",
+        "correlation": "Correlation",
+        "opticalHealth": "Optical Health",
+        "notificationReminder": "Notification Reminder"
+      },
+      "components": {
+        "api": "API",
+        "postgres": "PostgreSQL",
+        "redis": "Redis",
+        "collector": "Collector",
+        "correlation_worker": "Correlation Worker",
+        "optical_health_worker": "Optical Health Worker",
+        "notification_reminder_worker": "Notification Reminder Worker",
+        "smartapi": "Smart API",
+        "llm": "LLM / Hermes",
+        "migrations": "Migrations"
+      }
+    },
+    "cases": {
+      "title": "Case Library",
+      "subtitle": "Deterministic similarity index · {{count}} cases",
+      "reindex": "Reindex",
+      "reindexing": "Reindexing…",
+      "sourceType": "Source type",
+      "allTypes": "All types",
+      "siteFilterPlaceholder": "Filter by site…",
+      "sourceTypes": {
+        "incident": "Incident",
+        "rca": "RCA",
+        "knowledge": "Knowledge",
+        "correlation": "Correlation"
+      },
+      "errorLoad": "Failed to load cases.",
+      "noResults": "No indexed cases",
+      "similarCases": {
+        "title": "Similar cases",
+        "empty": "No similar cases indexed yet.",
+        "site": "Site {{code}}"
+      }
+    },
+    "audit": {
+      "title": "Audit",
+      "description": "Sensitive action log: login, incidents, AI queries."
+    },
+    "adminUsers": {
+      "title": "Users",
+      "description": "User management and RBAC (admin)."
+    },
+    "adminIntegrations": {
+      "title": "Integrations",
+      "description": "External connectors and webhooks (admin)."
+    }
+  }
+}

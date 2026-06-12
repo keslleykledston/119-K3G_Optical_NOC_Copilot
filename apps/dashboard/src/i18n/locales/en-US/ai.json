@@ -1,0 +1,42 @@
+{
+  "title": "Hermes Copilot",
+  "subtitle": "Read-only AI over deterministic NOC data",
+  "llmStatus": {
+    "title": "LLM status",
+    "ok": "Operational",
+    "degraded": "Degraded",
+    "disabled": "LLM disabled or URL not configured",
+    "unknown": "Unknown"
+  },
+  "modes": {
+    "ai": "AI",
+    "fallback": "Fallback"
+  },
+  "report": {
+    "confidence": "Confidence",
+    "analysis": "Analysis",
+    "recommendedActions": "Recommended actions",
+    "sources": "Sources"
+  },
+  "incident": {
+    "label": "Incident",
+    "selectPlaceholder": "Select an incident…",
+    "recent": "Recent incidents"
+  },
+  "actions": {
+    "explainIncident": "Explain incident",
+    "generateRcaDraft": "Generate RCA draft",
+    "nocMessage": "NOC message"
+  },
+  "question": {
+    "title": "Question",
+    "placeholder": "E.g.: What is the backbone impact?",
+    "submit": "Ask"
+  },
+  "response": {
+    "title": "Response",
+    "empty": "Select an incident and run an action.",
+    "history": "History"
+  },
+  "busy": "Processing…"
+}

@@ -1,0 +1,39 @@
+{
+  "title": "Runbooks",
+  "subtitle": "Plantillas de troubleshooting estandarizadas · {{count}} plantillas",
+  "executions": "Ejecuciones",
+  "searchPlaceholder": "Buscar plantillas…",
+  "steps": "{{count}} pasos",
+  "noResults": "No se encontraron plantillas.",
+  "notFound": "Plantilla no encontrada.",
+  "executeRunbook": "Ejecutar runbook",
+  "detail": {
+    "description": "Descripción",
+    "steps": "Pasos",
+    "stepsHeading": "Pasos ({{count}})",
+    "stepNumber": "Paso {{number}}",
+    "startExecution": "Iniciar ejecución",
+    "relatedCorrelations": "Correlaciones relacionadas"
+  },
+  "executionsPage": {
+    "title": "Ejecuciones de Runbook",
+    "subtitle": "Historial de troubleshooting · {{count}} ejecuciones",
+    "status": "Estado de ejecución",
+    "allStatus": "Todos los estados",
+    "startedAt": "Iniciado",
+    "completedAt": "Completado",
+    "runBy": "Ejecutado por",
+    "by": "Por:",
+    "stepProgress": "Paso {{current}}/{{total}} ({{completed}} completados)",
+    "linkedIncident": "Incidente vinculado",
+    "noResults": "No se encontraron ejecuciones.",
+    "noExecutions": "Ninguna ejecución registrada."
+  },
+  "executionStatus": {
+    "pending": "Pendiente",
+    "in_progress": "En progreso",
+    "completed": "Completado",
+    "failed": "Fallido",
+    "cancelled": "Cancelado"
+  }
+}

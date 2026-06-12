@@ -1,0 +1,46 @@
+{
+  "title": "Base de Conocimiento",
+  "subtitle": "Incidentes resueltos y correlaciones relevantes · {{count}} registros",
+  "newKnowledge": "Nuevo conocimiento",
+  "searchPlaceholder": "Buscar título, resumen, causa…",
+  "filters": {
+    "source": "Origen",
+    "allSources": "Todos los orígenes"
+  },
+  "sources": {
+    "incident": "Incidente",
+    "correlation": "Correlación",
+    "manual": "Manual"
+  },
+  "noResults": "No se encontraron registros.",
+  "notFound": "Registro no encontrado.",
+  "invalidId": "ID inválido.",
+  "noSite": "sin sitio",
+  "detail": {
+    "summary": "Resumen",
+    "rootCause": "Causa raíz",
+    "resolution": "Resolución",
+    "relatedIncidents": "Incidentes relacionados",
+    "relatedCorrelations": "Correlaciones relacionadas",
+    "publish": "Publicar",
+    "archive": "Archivar",
+    "edit": "Editar conocimiento",
+    "associations": "Asociaciones",
+    "noAssociations": "Sin asociaciones.",
+    "saveAndPublish": "Guardar y publicar",
+    "saveDraft": "Guardar borrador",
+    "updatedAt": "Actualizado {{date}}",
+    "incidentLink": "Incidente {{id}}…",
+    "correlationLink": "Correlación {{id}}…",
+    "alarmLink": "Alarma {{id}}…",
+    "meta": "{{source}} · {{status}} · {{site}}"
+  },
+  "form": {
+    "title": "Título",
+    "summary": "Resumen",
+    "rootCause": "Causa raíz",
+    "resolution": "Resolución",
+    "tags": "Etiquetas",
+    "tagsPlaceholder": "Separadas por coma"
+  }
+}

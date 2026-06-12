@@ -1,0 +1,66 @@
+{
+  "loading": "Loading…",
+  "dataQuality": {
+    "title": "Data Quality",
+    "scan": "Run scan",
+    "openFindings": "Open findings",
+    "totalFindings": "Total findings",
+    "findings": "Findings"
+  },
+  "services": {
+    "title": "Service Inventory",
+    "customers": "Customers",
+    "list": "Services",
+    "impactLink": "Customer impact analysis"
+  },
+  "customerImpact": {
+    "title": "Customer Impact",
+    "sitePlaceholder": "Site code (e.g. JNDA)",
+    "analyze": "Analyze",
+    "customers": "Customers affected",
+    "services": "Services affected",
+    "revenue": "Revenue impacted",
+    "sla": "SLA impacted"
+  },
+  "drift": {
+    "title": "Config Drift",
+    "scan": "Detect drift",
+    "empty": "No drift events detected."
+  },
+  "refresh": "Refresh",
+  "abstractionAudit": {
+    "title": "DWDM Abstraction Audit",
+    "description": "Topology and inventory abstraction validation before Hermes production.",
+    "overall": "Overall abstraction coverage",
+    "inventory": "Inventory coverage",
+    "dependencies": "Dependency coverage",
+    "alarms": "Alarm coverage",
+    "runbooks": "Runbook coverage",
+    "topology": "Topology coverage",
+    "roles": "Role coverage",
+    "gaps": "Identified gaps",
+    "sitesNoInventory": "Sites without inventory",
+    "missingTypes": "Missing board types",
+    "unmappedAlarms": "Unmapped alarms",
+    "boardsNoDeps": "Boards without dependencies",
+    "boardTypes": "Board types",
+    "type": "Type",
+    "found": "Found",
+    "noRole": "No role",
+    "noDep": "No dependency",
+    "alarmMappings": "Alarm mappings"
+  },
+  "opticalKnowledge": {
+    "title": "DWDM Knowledge",
+    "description": "Optical inventory coverage from engineering documents.",
+    "overall": "Overall DWDM knowledge coverage",
+    "sites": "Sites",
+    "boards": "Boards",
+    "slots": "Slots",
+    "dependencies": "Dependencies",
+    "alarms": "Mapped alarms",
+    "gaps": "Gaps",
+    "sitesGap": "Sites without inventory",
+    "noPhysicalId": "Boards without physical ID"
+  }
+}

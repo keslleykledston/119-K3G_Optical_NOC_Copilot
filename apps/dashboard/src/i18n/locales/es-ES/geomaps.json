@@ -1,0 +1,35 @@
+{
+  "title": "GeoMaps",
+  "subtitle": "Vista geográfica de la red óptica",
+  "sites": "Sitios",
+  "links": "Enlaces",
+  "import": "Importar KMZ/KML",
+  "layers": "Capas",
+  "rules": "Reglas de Eventos",
+  "history": "Historial de Estado",
+  "legend": "Leyenda",
+  "filterCritical": "Mostrar solo críticos",
+  "addSite": "Agregar sitio",
+  "editSite": "Editar sitio",
+  "dragHint": "Arrastre el marcador para actualizar coordenadas",
+  "importPreview": "Vista previa de importación",
+  "saveImport": "Guardar geometría",
+  "noSites": "No se encontraron sitios geográficos",
+  "noLinks": "No se encontraron enlaces geográficos",
+  "noHistory": "Sin historial de estado",
+  "status": {
+    "normal": "Normal",
+    "minor_attenuation": "Atenuación Menor",
+    "high_attenuation": "Atenuación Alta",
+    "fiber_cut": "Corte de Fibra",
+    "no_telemetry": "Sin Telemetría",
+    "maintenance": "Mantenimiento"
+  },
+  "popup": {
+    "alarms": "Alarmas activas",
+    "boards": "Placas",
+    "connectedLinks": "Enlaces conectados",
+    "distance": "Distancia",
+    "lastUpdate": "Última actualización"
+  }
+}

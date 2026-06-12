@@ -1,0 +1,79 @@
+{
+  "title": "Asistente Óptico Autónomo",
+  "description": "Hermes analiza evidencias y recomienda — sin ejecutar cambios",
+  "refresh": "Actualizar",
+  "loading": "Cargando análisis…",
+  "confidence": "Confianza",
+  "probableCause": "Causa probable",
+  "similarCases": "Casos similares",
+  "runbook": "Runbook sugerido",
+  "approve": "Aprobar",
+  "reject": "Rechazar",
+  "advisoryOnly": "Solo consultivo — sin acciones automáticas",
+  "disclaimer": "Hermes NO ejecuta cambios, NO altera la red, NO cierra ni crea incidentes. Solo analiza y recomienda.",
+  "sources": "Fuentes",
+  "dwdmContext": "Contexto DWDM",
+  "panel": {
+    "title": "Hermes — Análisis Autónomo",
+    "empty": "Sin análisis autónomo aún",
+    "viewAll": "Ver todo en /assistant"
+  },
+  "recent": {
+    "title": "Análisis recientes",
+    "empty": "Esperando triggers (P1, P2, correlación ≥85%, RCA)"
+  },
+  "pipeline": {
+    "title": "Pipeline de evidencias",
+    "alarm": "Alarma",
+    "correlation": "Correlación",
+    "incident": "Incidente",
+    "similarity": "Casos similares",
+    "knowledge": "Knowledge",
+    "runbook": "Runbook",
+    "hermes": "Hermes Analysis"
+  },
+  "types": {
+    "incident_review": "Revisión de incidente",
+    "risk_assessment": "Evaluación de riesgo",
+    "rca_suggestion": "Sugerencia RCA",
+    "runbook_recommendation": "Recomendación de runbook",
+    "executive_summary": "Resumen ejecutivo",
+    "daily_summary": "Resumen diario"
+  },
+  "status": {
+    "draft": "Borrador",
+    "approved": "Aprobado",
+    "rejected": "Rechazado"
+  },
+  "validation": {
+    "title": "Validación Hermes — Shadow Mode",
+    "description": "Observador: analiza, explica y sugiere — nunca ejecuta",
+    "shadowBanner": "Modo Shadow activo. Ninguna acción automática permitida.",
+    "hermesEnabled": "Hermes activo",
+    "shadowMode": "Shadow Mode",
+    "minConfidence": "Confianza mínima",
+    "modelStatus": "Estado del modelo",
+    "modelOn": "LLM habilitado",
+    "modelOff": "Fallback determinístico",
+    "recentTitle": "Últimas análisis",
+    "type": "Tipo",
+    "responseTime": "Tiempo",
+    "tokens": "Tokens est.",
+    "model": "Modelo",
+    "empty": "Sin métricas registradas aún"
+  },
+  "quality": {
+    "title": "Calidad Hermes",
+    "description": "Confianza, feedback humano y detección de alucinaciones",
+    "avgConfidence": "Media de confianza",
+    "avgFeedback": "Media de feedback",
+    "rejected": "Análisis rechazados",
+    "totalAnalyses": "Total de análisis",
+    "topAnalyses": "Top análisis",
+    "hallucinations": "Alucinaciones detectadas",
+    "rejectedList": "Análisis rechazados",
+    "empty": "Sin análisis aún",
+    "noHallucinations": "Ninguna alucinación reportada",
+    "flagged": "Marcada como alucinación"
+  }
+}

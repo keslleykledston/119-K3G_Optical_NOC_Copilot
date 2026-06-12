@@ -1,0 +1,38 @@
+{
+  "title": "Integraciones Externas",
+  "description": "Telegram, WhatsApp, correo, webhooks y conectores por tenant",
+  "refresh": "Actualizar",
+  "loading": "Cargando…",
+  "enabled": "Activo",
+  "disabled": "Inactivo",
+  "test": "Probar",
+  "testOk": "Prueba enviada con éxito",
+  "testFail": "Prueba fallida",
+  "tabs": {
+    "telegram": "Telegram",
+    "whatsapp": "WhatsApp",
+    "email": "Correo",
+    "webhook": "Webhook",
+    "grafana": "Grafana",
+    "zabbix": "Zabbix",
+    "netbox": "NetBox",
+    "n8n": "N8N"
+  },
+  "create": {
+    "title": "Nueva integración",
+    "namePlaceholder": "Nombre de la integración",
+    "submit": "Crear integración"
+  },
+  "list": {
+    "title": "Integraciones {{type}}",
+    "empty": "Sin integraciones configuradas"
+  },
+  "events": {
+    "title": "Eventos recientes",
+    "type": "Tipo",
+    "status": "Estado",
+    "code": "HTTP",
+    "attempts": "Intentos",
+    "empty": "Sin eventos registrados"
+  }
+}

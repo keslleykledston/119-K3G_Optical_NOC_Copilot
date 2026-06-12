@@ -1,0 +1,48 @@
+{
+  "title": "Correlations",
+  "subtitle": "Event Intelligence — deterministic rules · {{count}} results",
+  "filters": {
+    "type": "Type",
+    "allTypes": "All types"
+  },
+  "types": {
+    "SITE_FAILURE": "Site failure",
+    "LINK_FAILURE": "Link failure",
+    "LOSS_OF_SIGNAL": "Loss of signal",
+    "FLAPPING": "Flapping",
+    "OPTICAL_DEGRADATION": "Optical degradation"
+  },
+  "table": {
+    "incident": "Incident",
+    "runbook": "Runbook",
+    "hermesRunbook": "Hermes Runbook",
+    "usedRunbook": "Used Runbook",
+    "runbookDiff": "Difference",
+    "createdAt": "Created",
+    "ai": "AI"
+  },
+  "actions": {
+    "explain": "Explain with AI",
+    "explaining": "Generating explanation…",
+    "viewIncident": "View incident",
+    "viewRunbook": "View runbook"
+  },
+  "explain": {
+    "title": "AI explanation",
+    "empty": "Select a correlation to explain."
+  },
+  "noResults": "No correlations found.",
+  "noResultsHint": "The worker runs every 30s.",
+  "suggested": "suggested",
+  "eventGroups": {
+    "title": "Event Groups",
+    "subtitle": "Alarms grouped before correlation · {{count}} groups",
+    "groupType": "Group type",
+    "allTypes": "All types",
+    "statusOpen": "open",
+    "statusClosed": "closed",
+    "alarmCount_one": "{{count}} alarm",
+    "alarmCount_other": "{{count}} alarms",
+    "noResults": "No event groups found."
+  }
+}

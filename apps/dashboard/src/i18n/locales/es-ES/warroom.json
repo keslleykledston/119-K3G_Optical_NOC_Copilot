@@ -1,0 +1,43 @@
+{
+  "title": "WAR ROOM",
+  "subtitle": "NOC 24×7 · 15s",
+  "errorLoad": "Error al cargar War Room.",
+  "rcaFallback": "RCA",
+  "notifications": {
+    "alertDetected": "Nuevo P1/P2 o alerta crítica detectada"
+  },
+  "sections": {
+    "criticalOps": "Operación crítica",
+    "opticalHealth": "Salud óptica",
+    "backbone": "Backbone DWDM MNS → BVA",
+    "recentAlarms": "Alarmas recientes",
+    "correlations": "Correlaciones",
+    "incidents": "Incidentes",
+    "rcaApproved": "RCA aprobados",
+    "operationalStatus": "Estado operativo"
+  },
+  "counts": {
+    "p1Active": "P1 activos",
+    "p2Active": "P2 activos",
+    "p1Unassigned": "P1 s/ resp.",
+    "p2Unassigned": "P2 s/ resp.",
+    "slaOverdue": "SLA vencido",
+    "slaWarning": "SLA próximo",
+    "opticalRisk": "Riesgo óptico",
+    "proactiveAlerts": "Alertas proactivas",
+    "degradationSites": "Sitios degradación",
+    "degradedLinks": "Enlaces degradados"
+  },
+  "sitePanel": {
+    "incidents": "Incidentes",
+    "correlations": "Correlaciones",
+    "proactiveAlerts": "Alertas proactivas",
+    "boards": "Placas"
+  },
+  "topology": {
+    "ok": "OK",
+    "warning": "Advertencia",
+    "critical": "Crítico",
+    "degradation": "Degradación"
+  }
+}

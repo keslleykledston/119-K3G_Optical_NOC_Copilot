@@ -1,0 +1,20 @@
+{
+  "title": "Operaciones NOC",
+  "subtitle": "Multi-analista · SLA · colas operativas",
+  "stats": {
+    "unassigned": "Sin responsable",
+    "overdue": "Atrasados (SLA)",
+    "avgResponse": "Tiempo medio de respuesta",
+    "avgResolution": "Tiempo medio de resolución"
+  },
+  "queues": {
+    "unassigned": "Sin responsable",
+    "unassignedEmpty": "Todos los incidentes activos tienen analista.",
+    "overdue": "Atrasados",
+    "overdueEmpty": "Ningún incidente con SLA en riesgo."
+  },
+  "slaByPriority": "SLA por prioridad",
+  "topAnalysts": "Top analistas",
+  "noAnalystActivity": "Sin actividad registrada.",
+  "analystStats": "{{active}} activos · {{actions}} acciones"
+}

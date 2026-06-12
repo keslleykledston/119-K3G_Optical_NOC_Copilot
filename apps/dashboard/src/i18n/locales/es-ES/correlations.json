@@ -1,0 +1,45 @@
+{
+  "title": "Correlaciones",
+  "subtitle": "Event Intelligence — reglas deterministas · {{count}} resultados",
+  "filters": {
+    "type": "Tipo",
+    "allTypes": "Todos los tipos"
+  },
+  "types": {
+    "SITE_FAILURE": "Fallo de sitio",
+    "LINK_FAILURE": "Fallo de enlace",
+    "LOSS_OF_SIGNAL": "Pérdida de señal",
+    "FLAPPING": "Flapping",
+    "OPTICAL_DEGRADATION": "Degradación óptica"
+  },
+  "table": {
+    "incident": "Incidente",
+    "runbook": "Runbook",
+    "createdAt": "Creado",
+    "ai": "IA"
+  },
+  "actions": {
+    "explain": "Explicar con IA",
+    "explaining": "Generando explicación…",
+    "viewIncident": "Ver incidente",
+    "viewRunbook": "Ver runbook"
+  },
+  "explain": {
+    "title": "Explicación IA",
+    "empty": "Seleccione una correlación para explicar."
+  },
+  "noResults": "No se encontraron correlaciones.",
+  "noResultsHint": "El worker se ejecuta cada 30s.",
+  "suggested": "sugerido",
+  "eventGroups": {
+    "title": "Event Groups",
+    "subtitle": "Alarmas agrupadas antes de la correlación · {{count}} grupos",
+    "groupType": "Tipo de grupo",
+    "allTypes": "Todos los tipos",
+    "statusOpen": "open",
+    "statusClosed": "closed",
+    "alarmCount_one": "{{count}} alarma",
+    "alarmCount_other": "{{count}} alarmas",
+    "noResults": "Ningún event group encontrado."
+  }
+}

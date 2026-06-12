@@ -1,0 +1,61 @@
+{
+  "title": "Operational NOC",
+  "subtitle": "Real-time view of the Padtec optical network",
+  "errorLoad": "Failed to load dashboard data. Check if the API is online.",
+  "stats": {
+    "critical": "Critical",
+    "major": "Major",
+    "minor": "Minor",
+    "warning": "Warning",
+    "totalActive": "Total Active",
+    "sitesImpacted": "Impacted Sites",
+    "sitesImpactedHint": "with active alarms",
+    "devicesWithAlarms": "Devices w/ Alarms",
+    "lastCollection": "Last Collection"
+  },
+  "sections": {
+    "criticalAlarms": "Critical Alarms",
+    "healthOverview": "Health Overview",
+    "opticalHealth": "Optical Health",
+    "quickLinks": "Quick Access"
+  },
+  "links": {
+    "viewAllAlarms": "View all alarms",
+    "viewIncidents": "View incidents",
+    "viewOpticalMap": "Optical map",
+    "viewWarRoom": "War Room"
+  },
+  "health": {
+    "api": "API",
+    "database": "Database",
+    "collector": "Collector",
+    "workers": "Workers"
+  },
+  "opticalRisk": {
+    "title": "Optical risk",
+    "proactiveAlerts": "{{count}} proactive alerts"
+  },
+  "quickSummary": {
+    "title": "Quick Summary",
+    "whatCritical": "What's critical?",
+    "alarmsCount": "{{count}} alarms",
+    "where": "Where is it?",
+    "sitesCount": "{{count}} sites",
+    "whichDevice": "Which device?",
+    "devicesCount": "{{count}} devices",
+    "collectionWorking": "Collection working?",
+    "yes": "Yes",
+    "check": "Check"
+  },
+  "criticalAlarms": {
+    "title": "Critical / Major Alarms — Now",
+    "empty": "No active critical or major alarms"
+  },
+  "healthPanel": {
+    "title": "Platform Health",
+    "error": "Failed to check component health."
+  },
+  "metricsChart": {
+    "noData": "No data in period"
+  }
+}

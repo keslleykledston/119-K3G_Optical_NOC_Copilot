@@ -1,0 +1,35 @@
+{
+  "title": "GeoMaps",
+  "subtitle": "Geographic optical network view",
+  "sites": "Sites",
+  "links": "Links",
+  "import": "Import KMZ/KML",
+  "layers": "Layers",
+  "rules": "Event Rules",
+  "history": "Status History",
+  "legend": "Legend",
+  "filterCritical": "Show critical only",
+  "addSite": "Add site",
+  "editSite": "Edit site",
+  "dragHint": "Drag marker to update coordinates",
+  "importPreview": "Import preview",
+  "saveImport": "Save geometry",
+  "noSites": "No geo sites found",
+  "noLinks": "No geo links found",
+  "noHistory": "No status history",
+  "status": {
+    "normal": "Normal",
+    "minor_attenuation": "Minor Attenuation",
+    "high_attenuation": "High Attenuation",
+    "fiber_cut": "Fiber Cut",
+    "no_telemetry": "No Telemetry",
+    "maintenance": "Maintenance"
+  },
+  "popup": {
+    "alarms": "Active alarms",
+    "boards": "Boards",
+    "connectedLinks": "Connected links",
+    "distance": "Distance",
+    "lastUpdate": "Last update"
+  }
+}

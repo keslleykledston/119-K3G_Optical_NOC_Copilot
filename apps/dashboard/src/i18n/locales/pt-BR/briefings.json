@@ -1,0 +1,38 @@
+{
+  "title": "Daily NOC Briefing",
+  "description": "Resumo operacional diário — geração automática às 07:00 por tenant.",
+  "loading": "Carregando…",
+  "refresh": "Atualizar",
+  "generate": "Gerar briefing",
+  "send": "Enviar",
+  "exportPdf": "Exportar PDF",
+  "notFound": "Briefing não encontrado",
+  "history": {
+    "title": "Histórico",
+    "empty": "Nenhum briefing gerado ainda."
+  },
+  "sent": {
+    "yes": "Enviado",
+    "no": "Pendente"
+  },
+  "metrics": {
+    "opened": "Abertos",
+    "closed": "Fechados",
+    "slaBreaches": "SLA violado",
+    "slaMet": "SLA cumprido",
+    "proactiveActive": "Alertas ativos",
+    "proactiveResolved": "Alertas resolvidos (24h)",
+    "rcaApproved": "RCA aprovados",
+    "knowledgeNew": "Knowledge novos",
+    "sitesDegraded": "Sites degradados"
+  },
+  "detail": {
+    "title": "Detalhe do briefing",
+    "summary": "Resumo",
+    "executive": "Resumo executivo (Hermes)",
+    "metrics": "Métricas 24h",
+    "topSites": "Top sites",
+    "site": "Site",
+    "incidents": "Incidentes"
+  }
+}

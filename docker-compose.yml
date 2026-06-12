@@ -1,3 +1,20 @@
+x-llm-env: &llm-env
+  LLM_ENABLED: ${LLM_ENABLED:-false}
+  LLM_BASE_URL: ${LLM_BASE_URL:-}
+  LLM_API_KEY: ${LLM_API_KEY:-}
+  LLM_MODEL: ${LLM_MODEL:-}
+  LLM_MODEL_PRIMARY: ${LLM_MODEL_PRIMARY:-}
+  LLM_TIMEOUT: ${LLM_TIMEOUT:-60}
+  LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-60}
+  LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-1200}
+  HERMES_ENABLED: ${HERMES_ENABLED:-true}
+  HERMES_SHADOW_MODE: ${HERMES_SHADOW_MODE:-true}
+  HERMES_REQUIRE_EVIDENCE: ${HERMES_REQUIRE_EVIDENCE:-true}
+  HERMES_MIN_CONFIDENCE: ${HERMES_MIN_CONFIDENCE:-70}
+  AUTO_CREATE_INCIDENT: ${AUTO_CREATE_INCIDENT:-false}
+  AUTO_APPROVE_RCA: ${AUTO_APPROVE_RCA:-false}
+  AUTO_EXECUTE: ${AUTO_EXECUTE:-false}
+
 services:
   postgres-timescale:
     image: timescale/timescaledb:latest-pg16
@@ -39,6 +56,8 @@ services:
     restart: unless-stopped
     env_file:
       - .env
+    environment:
+      <<: *llm-env
     ports:
       - "8000:8000"
     depends_on:
@@ -62,6 +81,139 @@ services:
       - .env
     environment:
       POSTGRES_HOST: localhost
+    depends_on:
+      api:
+        condition: service_started
+      postgres-timescale:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  optical-health-worker:
+    build:
+      context: .
+      dockerfile: apps/optical-health-worker/Dockerfile
+    container_name: k3g-optical-health-worker
+    env_file:
+      - .env
+    environment:
+      PROACTIVE_AUTO_CREATE_INCIDENT: ${PROACTIVE_AUTO_CREATE_INCIDENT:-false}
+      OPTICAL_HEALTH_POLL_SECONDS: ${OPTICAL_HEALTH_POLL_SECONDS:-300}
+    depends_on:
+      api:
+        condition: service_started
+      postgres-timescale:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  notification-reminder-worker:
+    build:
+      context: .
+      dockerfile: apps/notification-reminder-worker/Dockerfile
+    container_name: k3g-notification-reminder-worker
+    env_file:
+      - .env
+    environment:
+      NOTIFICATION_REMINDER_POLL_SECONDS: ${NOTIFICATION_REMINDER_POLL_SECONDS:-60}
+    depends_on:
+      api:
+        condition: service_started
+      postgres-timescale:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  foundation-worker:
+    build:
+      context: .
+      dockerfile: apps/foundation-worker/Dockerfile
+    container_name: k3g-foundation-worker
+    env_file:
+      - .env
+    environment:
+      FOUNDATION_WORKER_POLL_SECONDS: ${FOUNDATION_WORKER_POLL_SECONDS:-3600}
+    depends_on:
+      api:
+        condition: service_started
+      postgres-timescale:
+        condition: service_healthy
+    restart: unless-stopped
+
+  daily-briefing-worker:
+    build:
+      context: .
+      dockerfile: apps/daily-briefing-worker/Dockerfile
+    container_name: k3g-daily-briefing-worker
+    env_file:
+      - .env
+    environment:
+      DAILY_BRIEFING_POLL_SECONDS: ${DAILY_BRIEFING_POLL_SECONDS:-60}
+      DAILY_BRIEFING_HOUR: ${DAILY_BRIEFING_HOUR:-7}
+      DAILY_BRIEFING_AUTO_SEND: ${DAILY_BRIEFING_AUTO_SEND:-true}
+      <<: *llm-env
+    depends_on:
+      api:
+        condition: service_started
+      postgres-timescale:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  weekly-hermes-report-worker:
+    build:
+      context: .
+      dockerfile: apps/weekly-hermes-report-worker/Dockerfile
+    container_name: k3g-weekly-hermes-report-worker
+    env_file:
+      - .env
+    environment:
+      WEEKLY_HERMES_REPORT_POLL_SECONDS: ${WEEKLY_HERMES_REPORT_POLL_SECONDS:-300}
+      WEEKLY_HERMES_REPORT_WEEKDAY: ${WEEKLY_HERMES_REPORT_WEEKDAY:-0}
+      WEEKLY_HERMES_REPORT_HOUR: ${WEEKLY_HERMES_REPORT_HOUR:-8}
+      WEEKLY_HERMES_REPORT_AUTO_SEND: ${WEEKLY_HERMES_REPORT_AUTO_SEND:-true}
+      <<: *llm-env
+    depends_on:
+      api:
+        condition: service_started
+      postgres-timescale:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  autonomous-assistant-worker:
+    build:
+      context: .
+      dockerfile: apps/autonomous-assistant-worker/Dockerfile
+    container_name: k3g-autonomous-assistant-worker
+    env_file:
+      - .env
+    environment:
+      AUTONOMOUS_ASSISTANT_POLL_SECONDS: ${AUTONOMOUS_ASSISTANT_POLL_SECONDS:-60}
+      <<: *llm-env
+    depends_on:
+      api:
+        condition: service_started
+      postgres-timescale:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  integration-delivery-worker:
+    build:
+      context: .
+      dockerfile: apps/integration-delivery-worker/Dockerfile
+    container_name: k3g-integration-delivery-worker
+    env_file:
+      - .env
+    environment:
+      INTEGRATION_DELIVERY_POLL_SECONDS: ${INTEGRATION_DELIVERY_POLL_SECONDS:-30}
     depends_on:
       api:
         condition: service_started

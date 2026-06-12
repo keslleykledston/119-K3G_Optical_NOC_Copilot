@@ -1,0 +1,41 @@
+{
+  "title": "Executive Dashboard",
+  "subtitle": "Gestão · disponibilidade · SLA · MTTR · MTBF",
+  "export": {
+    "csv": "CSV",
+    "pdf": "PDF",
+    "exporting": "Exportando…"
+  },
+  "kpis": {
+    "incidents": "Incidentes",
+    "mtta": "MTTA",
+    "mttr": "MTTR",
+    "mtbf": "MTBF",
+    "slaMet": "SLA cumprido",
+    "slaBreached": "SLA violado"
+  },
+  "charts": {
+    "availability": "Disponibilidade",
+    "availabilitySeries": "disponibilidade",
+    "incidentsByPriority": "Incidentes por prioridade",
+    "slaByPriority": "SLA por prioridade",
+    "slaMet": "cumprido",
+    "slaBreached": "violado",
+    "incidentsByMonth": "Incidentes por mês"
+  },
+  "panels": {
+    "rcaTopCauses": "RCA · Top causas",
+    "knowledgeRunbooks": "Knowledge & Runbooks",
+    "published": "Publicados",
+    "created": "Criados",
+    "proactiveHealth": "Proactive Health",
+    "alertsCreated": "Criados",
+    "alertsResolved": "Resolvidos",
+    "topSites": "Top sites",
+    "executions": "execuções"
+  },
+  "dateRange": {
+    "from": "De",
+    "to": "Até"
+  }
+}

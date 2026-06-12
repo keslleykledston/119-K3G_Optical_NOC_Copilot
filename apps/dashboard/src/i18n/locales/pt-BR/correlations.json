@@ -1,0 +1,48 @@
+{
+  "title": "Correlações",
+  "subtitle": "Event Intelligence — regras determinísticas · {{count}} resultados",
+  "filters": {
+    "type": "Tipo",
+    "allTypes": "Todos os tipos"
+  },
+  "types": {
+    "SITE_FAILURE": "Falha de site",
+    "LINK_FAILURE": "Falha de link",
+    "LOSS_OF_SIGNAL": "Perda de sinal",
+    "FLAPPING": "Flapping",
+    "OPTICAL_DEGRADATION": "Degradação óptica"
+  },
+  "table": {
+    "incident": "Incidente",
+    "runbook": "Runbook",
+    "hermesRunbook": "Runbook Hermes",
+    "usedRunbook": "Runbook utilizado",
+    "runbookDiff": "Diferença",
+    "createdAt": "Criado em",
+    "ai": "IA"
+  },
+  "actions": {
+    "explain": "Explicar com IA",
+    "explaining": "Gerando explicação…",
+    "viewIncident": "Ver incidente",
+    "viewRunbook": "Ver runbook"
+  },
+  "explain": {
+    "title": "Explicação IA",
+    "empty": "Selecione uma correlação para explicar."
+  },
+  "noResults": "Nenhuma correlação encontrada.",
+  "noResultsHint": "O worker executa a cada 30s.",
+  "suggested": "sugerido",
+  "eventGroups": {
+    "title": "Event Groups",
+    "subtitle": "Alarmes agrupados antes da correlação · {{count}} grupos",
+    "groupType": "Tipo de grupo",
+    "allTypes": "Todos os tipos",
+    "statusOpen": "open",
+    "statusClosed": "closed",
+    "alarmCount_one": "{{count}} alarme",
+    "alarmCount_other": "{{count}} alarmes",
+    "noResults": "Nenhum event group encontrado."
+  }
+}
