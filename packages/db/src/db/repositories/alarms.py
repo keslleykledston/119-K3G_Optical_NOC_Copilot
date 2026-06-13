@@ -259,14 +259,17 @@ class AlarmRepository:
         )
 
     def get_summary(self) -> dict:
-        rows = self.db.execute(
-            select(AlarmState.severity, func.count())
-            .where(
-                AlarmState.status == "ACTIVE",
-                AlarmState.source_id.in_(production_source_ids_subquery()),
-            )
-            .group_by(AlarmState.severity)
-        ).all()
-        summary = {sev: cnt for sev, cnt in rows}
-        summary["TOTAL"] = sum(summary.values())
+        rows = list(
+            self.db.scalars(
+                select(AlarmState).where(
+                    AlarmState.status == "ACTIVE",
+                    AlarmState.source_id.in_(production_source_ids_subquery()),
+                )
+            ).all()
+        )
+        rows, _ = deduplicate_active_alarms(rows)
+        summary: dict[str, int] = {}
+        for alarm in rows:
+            summary[alarm.severity] = summary.get(alarm.severity, 0) + 1
+        summary["TOTAL"] = len(rows)
         return summary

@@ -1,4 +1,4 @@
-from datetime import datetime
+from typing import Any
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -43,6 +43,23 @@ class InventoryBoardResponse(BaseModel):
     optical_direction: str | None = None
     side_a: str | None = None
     side_b: str | None = None
+    neighbor_site: str | None = None
+    neighbor_name: str | None = None
+    affected_neighbor: str | None = None
+    span_name: str | None = None
+    path_type: str | None = None
+    path_label: str | None = None
+    transport_medium: str | None = None
+    medium: str | None = None
+    operational_role: str | None = None
+    direction_label: str | None = None
+    short_description: str | None = None
+    board_code: str | None = None
+    card_id: str | None = None
+    card_short_model: str | None = None
+    endpoint_side: str | None = None
+    complementary_board: str | None = None
+    protection_pair: dict | None = None
     description: str | None = None
     board_type: BoardTypeBrief | None = None
     subrack: SubrackBrief | None = None
@@ -84,6 +101,25 @@ class EnrichedAlarmContext(BaseModel):
     role: str | None = None
     dependencies: list[BoardDependencyItem] = Field(default_factory=list)
     potential_impact: list[str] = Field(default_factory=list)
+    source_site: str | None = None
+    destination_site: str | None = None
+    span_name: str | None = None
+    path_type: str | None = None
+    path_label: str | None = None
+    neighbor_site: str | None = None
+    neighbor_name: str | None = None
+    direction_label: str | None = None
+    medium: str | None = None
+    endpoint_side: str | None = None
+    complementary_board: str | None = None
+    short_description: str | None = None
+    card_short_model: str | None = None
+    board_code: str | None = None
+    card_id: str | None = None
+    friendly_alarm_title: str | None = None
+    friendly_alarm_line: str | None = None
+    protection_board: str | None = None
+    endpoint_context: dict[str, Any] | None = None
 
 
 class SubrackResponse(BaseModel):

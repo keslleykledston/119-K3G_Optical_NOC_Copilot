@@ -22,6 +22,12 @@ const SEVERITY_STYLES: Record<string, string> = {
   info: "text-gray-300 border-gray-500/30 bg-gray-500/10",
 };
 
+function formatMetricValue(metric: string | undefined, value: unknown): string {
+  if (value == null || typeof value !== "number") return "—";
+  const unit = metric === "RX_POWER" || metric === "TX_POWER" ? " dBm" : "";
+  return `${value.toFixed(2)}${unit}`;
+}
+
 function AlertRow({ alert }: { alert: ProactiveAlert }) {
   const { t, i18n } = useTranslation("common");
   const locale = dateFnsLocale(i18n.language);
@@ -33,11 +39,25 @@ function AlertRow({ alert }: { alert: ProactiveAlert }) {
   const hermesAvailable =
     aiHealth.data?.llm_enabled && aiHealth.data?.status === "ok";
 
+  const evidence = alert.evidence_json ?? {};
+  const metricType = typeof evidence.metric_type === "string" ? evidence.metric_type : undefined;
+  const boardLabel =
+    alert.board_label ||
+    alert.board_context?.display_label ||
+    alert.board_context?.operational_name ||
+    alert.board_id;
+  const direction =
+    alert.optical_direction ||
+    alert.board_context?.optical_direction ||
+    (alert.board_context?.side_a && alert.board_context?.side_b
+      ? `${alert.board_context.side_a} ↔ ${alert.board_context.side_b}`
+      : null);
+
   return (
     <div className="rounded-lg border border-noc-border bg-black/20 p-4 space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
             <span
               className={cn(
                 "rounded px-2 py-0.5 text-xs font-semibold uppercase",
@@ -49,10 +69,57 @@ function AlertRow({ alert }: { alert: ProactiveAlert }) {
             <span className="font-mono text-sm text-white">{alert.alert_type}</span>
             <span className="text-xs text-gray-500">{alert.status}</span>
           </div>
-          <p className="mt-1 text-sm text-gray-300">{alert.reason}</p>
-          <p className="mt-1 text-xs text-gray-500">
-            {alert.site_code} · {alert.board_id || t("empty")} · {t("pages.opticalHealth.port")}{" "}
-            {alert.port || t("empty")} ·{" "}
+
+          <div className="mt-2 rounded border border-sky-500/20 bg-sky-500/5 px-3 py-2 text-sm">
+            <p className="font-medium text-sky-100">
+              {t("pages.opticalHealth.affectedBoard")}:{" "}
+              <span className="text-white">{boardLabel || t("empty")}</span>
+              {alert.board_id && boardLabel !== alert.board_id && (
+                <span className="ml-1 font-mono text-xs text-gray-400">({alert.board_id})</span>
+              )}
+            </p>
+            {direction && (
+              <p className="mt-1 text-sky-200/90">
+                {t("pages.opticalHealth.affectedDirection")}: {direction}
+              </p>
+            )}
+            <p className="mt-1 text-xs text-gray-400">
+              {alert.site_code}
+              {alert.slot ? ` · ${t("pages.opticalHealth.slot")} ${alert.slot}` : ""}
+              {alert.port ? ` · ${t("pages.opticalHealth.port")} ${alert.port}` : ""}
+              {metricType ? ` · ${metricType}` : ""}
+            </p>
+          </div>
+
+          <p className="mt-2 text-sm text-gray-300">{alert.reason}</p>
+
+          {(evidence.current_value != null || evidence.baseline_value != null) && (
+            <p className="mt-1 font-mono text-xs text-gray-500">
+              {t("pages.opticalHealth.current")}={formatMetricValue(metricType, evidence.current_value)}{" "}
+              · {t("pages.opticalHealth.baseline")}={formatMetricValue(metricType, evidence.baseline_value)}
+              {typeof evidence.power_drop_analysis === "object" &&
+                evidence.power_drop_analysis !== null && (
+                  <>
+                    {" "}
+                    · {t("pages.opticalHealth.drop")}=
+                    {String(
+                      (evidence.power_drop_analysis as { drop_dbm?: number }).drop_dbm ?? "—"
+                    )}{" "}
+                    dBm
+                    {" "}
+                    ·{" "}
+                    {String(
+                      (evidence.power_drop_analysis as { pattern?: string }).pattern ?? ""
+                    )}
+                  </>
+                )}
+              {evidence.slope != null && typeof evidence.slope === "number"
+                ? ` · slope=${evidence.slope.toFixed(3)}`
+                : ""}
+            </p>
+          )}
+
+          <p className="mt-1 text-xs text-gray-600">
             {format(new Date(alert.created_at), "dd/MM HH:mm", { locale })}
           </p>
         </div>
@@ -187,12 +254,20 @@ export default function OpticalHealthPage() {
           </h2>
           <div className="max-h-80 space-y-2 overflow-y-auto text-xs">
             {(query.data?.checks ?? []).map((c) => (
-              <div key={c.id} className="rounded bg-black/20 px-3 py-2 font-mono">
-                <span className="text-white">{c.site_code}</span> {c.metric_type}{" "}
-                <span className={c.status === "critical" ? "text-red-400" : "text-amber-400"}>
-                  {c.status}
-                </span>{" "}
-                cur={c.current_value?.toFixed(2)} base={c.baseline_value?.toFixed(2)}
+              <div key={c.id} className="rounded bg-black/20 px-3 py-2 text-xs">
+                <p className="font-medium text-white">
+                  {c.board_label || c.board_id || c.site_code}
+                  {c.optical_direction && (
+                    <span className="ml-1 text-sky-300/80">· {c.optical_direction}</span>
+                  )}
+                </p>
+                <p className="font-mono text-gray-400">
+                  {c.site_code} {c.metric_type}{" "}
+                  <span className={c.status === "critical" ? "text-red-400" : "text-amber-400"}>
+                    {c.status}
+                  </span>{" "}
+                  cur={c.current_value?.toFixed(2)} base={c.baseline_value?.toFixed(2)}
+                </p>
               </div>
             ))}
           </div>
@@ -203,8 +278,16 @@ export default function OpticalHealthPage() {
           </h2>
           <div className="max-h-80 space-y-2 overflow-y-auto text-xs">
             {(query.data?.trends ?? []).map((trend) => (
-              <div key={trend.id} className="rounded bg-black/20 px-3 py-2 font-mono">
-                {trend.site_code} {trend.metric_type} slope={trend.slope?.toFixed(4)} avg={trend.avg_value?.toFixed(2)}
+              <div key={trend.id} className="rounded bg-black/20 px-3 py-2 text-xs">
+                <p className="font-medium text-white">
+                  {trend.board_label || trend.board_id || trend.site_code}
+                  {trend.optical_direction && (
+                    <span className="ml-1 text-sky-300/80">· {trend.optical_direction}</span>
+                  )}
+                </p>
+                <p className="font-mono text-gray-400">
+                  {trend.site_code} {trend.metric_type} slope={trend.slope?.toFixed(4)} avg={trend.avg_value?.toFixed(2)}
+                </p>
               </div>
             ))}
           </div>

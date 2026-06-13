@@ -266,8 +266,11 @@
       "noNeighbors": "No direct neighbors.",
       "neighborDetail": "{{distance}} km · {{direction}}",
       "neighborAlarms": "{{count}} alarms · {{linkStatus}}",
+      "neighborPathStatus": "Working: {{working}} / Protection: {{protection}}",
       "boards": "Boards",
       "boardsCount": "Boards ({{count}})",
+      "expand": "Expand",
+      "collapse": "Collapse",
       "noBoards": "No boards registered.",
       "dependencies": "Dependencies",
       "activeAlarms": "Active alarms",
@@ -278,7 +281,17 @@
         "ok": "OK",
         "warning": "Warning (1-2 alarms)",
         "critical": "Critical (3+ alarms)",
-        "degradation": "Proactive degradation"
+        "degradation": "Proactive degradation",
+        "protectionActive": "Protection active",
+        "endpointFormat": "Span: site ---<>--- neighbor (color per endpoint)",
+        "dualPath": "Two lines per span: Protection (top) · Working (bottom)"
+      },
+      "noEndpointAlarms": "No recent alarms",
+      "tooltip": {
+        "path": "Path",
+        "neighbor": "Neighbor",
+        "protection": "Protection",
+        "alarms": "Alarms"
       }
     },
     "opticalInventory": {
@@ -303,6 +316,10 @@
         "model": "Model",
         "role": "Role",
         "function": "Function",
+        "neighbor": "Neighbor",
+        "path": "Path",
+        "protection": "Associated protection",
+        "impact": "Impact",
         "direction": "Optical direction",
         "sideA": "Side A",
         "sideB": "Side B",
@@ -311,9 +328,23 @@
       "inventoryAlarms": "Alarms with inventory context",
       "fields": {
         "site": "Site",
+        "origin": "Origin",
+        "destination": "Destination",
+        "span": "Span",
+        "path": "Path",
         "role": "Role",
         "board": "Board",
         "dependencies": "Dependencies"
+      },
+      "engineering": {
+        "span": "Span",
+        "neighbor": "Neighbor",
+        "path": "Path",
+        "working": "WORKING",
+        "protection": "PROTECTION",
+        "protectionAvailable": "Protection available",
+        "protects": "Protects",
+        "impact": "Operational impact"
       }
     },
     "opticalHealth": {
@@ -334,6 +365,13 @@
       "recentChecks": "Recent checks",
       "trends": "Trends (30 min)",
       "port": "port",
+      "slot": "slot",
+      "affectedBoard": "Affected board",
+      "affectedDirection": "Optical direction",
+      "current": "current",
+      "baseline": "baseline",
+      "drop": "drop",
+      "observing": "observing",
       "acknowledge": "Acknowledge",
       "resolve": "Resolve",
       "explainRisk": "Explain risk",

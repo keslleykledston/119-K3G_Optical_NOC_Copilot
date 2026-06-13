@@ -132,21 +132,36 @@ export function GeoMapView({ state, criticalOnly = false, onRefresh }: GeoMapVie
     markersRef.current = [];
 
     state.sites.forEach((site) => {
-      const el = document.createElement("div");
-      el.className = "geo-site-marker";
-      el.style.cssText = `
-        width: 14px; height: 14px; border-radius: 50%;
+      const wrapper = document.createElement("div");
+      wrapper.className = "geo-site-marker";
+      wrapper.style.cssText = "display:flex;align-items:center;gap:4px;cursor:pointer;";
+
+      const dot = document.createElement("div");
+      dot.style.cssText = `
+        width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0;
         background: ${site.color ?? "#3b82f6"};
-        border: 2px solid white; cursor: pointer;
+        border: 2px solid white;
         box-shadow: 0 0 6px rgba(0,0,0,0.5);
       `;
-      el.title = site.code;
 
-      const marker = new maplibregl.Marker({ element: el, draggable: true })
+      const label = document.createElement("span");
+      label.textContent = `${site.code} — ${site.name}`;
+      label.style.cssText = `
+        font-size: 11px; font-weight: 600; line-height: 1.2;
+        color: #f3f4f6; white-space: nowrap;
+        text-shadow: 0 0 3px rgba(0,0,0,0.9), 0 1px 2px rgba(0,0,0,0.9);
+        pointer-events: none;
+      `;
+
+      wrapper.appendChild(dot);
+      wrapper.appendChild(label);
+      wrapper.title = `${site.code} — ${site.name}`;
+
+      const marker = new maplibregl.Marker({ element: wrapper, draggable: true, anchor: "left" })
         .setLngLat([site.longitude, site.latitude])
         .addTo(map);
 
-      el.addEventListener("click", async (ev) => {
+      wrapper.addEventListener("click", async (ev) => {
         ev.stopPropagation();
         const detail = await geomapsApi.site(site.code);
         setSiteDetail(detail);

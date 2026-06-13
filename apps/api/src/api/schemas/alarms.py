@@ -28,6 +28,17 @@ class AlarmResponse(BaseModel):
     friendly_impact: str | None = None
     friendly_action: str | None = None
     operational_name: str | None = None
+    source_site: str | None = None
+    destination_site: str | None = None
+    span_name: str | None = None
+    path_type: str | None = None
+    path_label: str | None = None
+    friendly_alarm_title: str | None = None
+    friendly_alarm_line: str | None = None
+    structured_friendly: str | None = None
+    neighbor_site: str | None = None
+    direction_label: str | None = None
+    short_description: str | None = None
 
 
 class AlarmInventoryContext(BaseModel):
@@ -50,6 +61,21 @@ class AlarmInventoryContext(BaseModel):
     alarm_mapping: dict[str, Any] | None = None
     recommended_runbook: str | None = None
     dwdm_narrative: str | None = None
+    source_site: str | None = None
+    destination_site: str | None = None
+    span_name: str | None = None
+    path_type: str | None = None
+    path_label: str | None = None
+    friendly_alarm_title: str | None = None
+    friendly_alarm_line: str | None = None
+    structured_friendly: str | None = None
+    neighbor_site: str | None = None
+    direction_label: str | None = None
+    medium: str | None = None
+    endpoint_side: str | None = None
+    complementary_board: str | None = None
+    short_description: str | None = None
+    endpoint_context: dict[str, Any] | None = None
 
 
 class AlarmDetailResponse(AlarmResponse):

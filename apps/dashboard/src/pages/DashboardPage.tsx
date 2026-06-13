@@ -22,7 +22,13 @@ export default function DashboardPage() {
     limit: 50,
     sort_by: "severity",
     sort_dir: "asc",
+    include_optical_only: true,
   });
+
+  const nocCriticalAlarms =
+    criticalAlarms.data?.items.filter((a) =>
+      ["CRITICAL", "MAJOR"].includes(a.severity?.toUpperCase() ?? ""),
+    ) ?? [];
 
   const isFetching = overview.isFetching || health.isFetching || opticalHealth.isFetching;
   const updatedAt = overview.dataUpdatedAt ? new Date(overview.dataUpdatedAt) : undefined;
@@ -116,7 +122,7 @@ export default function DashboardPage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <CriticalAlarmsList
-          alarms={criticalAlarms.data?.items ?? []}
+          alarms={nocCriticalAlarms}
           loading={criticalAlarms.isLoading}
         />
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from db.board_engineering import enrich_board_engineering_fields, friendly_alarm_line, friendly_alarm_title
 from db.dwdm_aliases import friendly_site_name, normalize_site_code as dwdm_normalize_site
 from db.inventory_mapping import (
     IMPACT_BY_DEPENDENCY,
@@ -10,6 +11,8 @@ from db.inventory_mapping import (
     resolve_site_code,
     resolve_type_from_model,
 )
+from db.alarm_dedup import deduplicate_active_alarms
+from db.optical_alarm_visibility import filter_noc_visible_alarms
 from db.models import AlarmState
 from db.models_inventory import (
     OpticalBoardDependency,
@@ -20,6 +23,7 @@ from db.models_inventory import (
 from db.models_topology import OpticalAlarmMapping, OpticalBoard, OpticalLink, OpticalSite
 from db.repositories.dwdm_inventory import DwdmInventoryRepository
 from db.repositories.operational_roles import OperationalRolesRepository
+from db.repositories.span_endpoints import SpanEndpointRepository
 
 
 class OpticalInventoryRepository:
@@ -59,6 +63,77 @@ class OpticalInventoryRepository:
         data["dependencies"] = self._dependencies_for_board(board.board_id)
         data["potential_impact"] = self._potential_impact(board.board_id)
         return data
+
+    def board_context_for_device(self, site_code: str, device_uid: str | None) -> dict | None:
+        """Resolve optical board context from site + SmartAPI device_uid for health alerts."""
+        if not device_uid:
+            return None
+        site = site_code.upper()
+        uid = device_uid.upper()
+        boards = list(
+            self.db.scalars(select(OpticalBoard).where(OpticalBoard.site == site)).all()
+        )
+        if not boards:
+            boards = list(self.db.scalars(select(OpticalBoard)).all())
+
+        def match(board: OpticalBoard) -> bool:
+            bid = board.board_id.upper()
+            if bid == uid:
+                return True
+            if uid in bid or bid in uid:
+                return True
+            if board.physical_id and board.physical_id.upper() in uid:
+                return True
+            if board.board_model and board.board_model.upper() in uid:
+                return True
+            return False
+
+        candidates = [b for b in boards if b.site == site and match(b)]
+        if not candidates:
+            candidates = [b for b in boards if match(b)]
+        if not candidates:
+            return None
+        return self._board_context_from_board(sorted(candidates, key=lambda b: b.board_id)[0])
+
+    def _board_context_from_board(self, board: OpticalBoard) -> dict:
+        board_role = None
+        if board.board_role_id:
+            board_role = self.db.get(OpticalBoardRole, board.board_role_id)
+        role_name = (
+            board_role.name
+            if board_role
+            else normalize_role_name(board.role) or board.role
+        )
+        role_ctx = self._roles_repo.role_context(board.board_model, role_name)
+        display_label = self._roles_repo.board_display_label(
+            board.board_id, board.board_model, role_name
+        )
+        direction = board.optical_direction
+        if not direction and board.side_a and board.side_b:
+            direction = f"{board.side_a} ↔ {board.side_b}"
+        elif not direction and board.operational_function:
+            direction = board.operational_function
+
+        return {
+            "board_id": board.board_id,
+            "site": board.site,
+            "slot": board.slot,
+            "board_model": board.board_model,
+            "role_name": role_name,
+            "operational_name": board.operational_role or role_ctx.get("operational_name"),
+            "operational_function": board.operational_function,
+            "operational_role": board.operational_role,
+            "display_label": board.operational_role or display_label,
+            "optical_direction": board.span_name or direction,
+            "span_name": board.span_name,
+            "path_type": board.path_type,
+            "transport_medium": board.transport_medium,
+            "neighbor_site": board.neighbor_site,
+            "affected_neighbor": board.affected_neighbor,
+            "protection_pair_board_id": board.protection_pair_board_id,
+            "side_a": board.side_a,
+            "side_b": board.side_b,
+        }
 
     def list_dependencies(
         self,
@@ -125,6 +200,8 @@ class OpticalInventoryRepository:
                 .limit(50)
             ).all()
         )
+        alarms, _ = deduplicate_active_alarms(alarms)
+        alarms = filter_noc_visible_alarms(alarms)
 
         return {
             "site": {
@@ -191,6 +268,45 @@ class OpticalInventoryRepository:
         }
         friendly = build_alarm_friendly_description(alarm_dict, board_payload, role_ctx, alarm_mapping)
 
+        eng_fields = (board_payload or {})
+        friendly_alarm_title_val = friendly_alarm_title(
+            card_short_model=eng_fields.get("card_short_model"),
+            physical_id=eng_fields.get("physical_id") or eng_fields.get("card_id"),
+            short_description=eng_fields.get("short_description"),
+        )
+        friendly_alarm_line_val = friendly_alarm_line(
+            severity=alarm.severity,
+            alarm_name=alarm.alarm_name,
+            card_short_model=eng_fields.get("card_short_model"),
+            physical_id=eng_fields.get("physical_id") or eng_fields.get("card_id"),
+            site=site_code,
+            neighbor_site=(board_payload or {}).get("neighbor_site"),
+            role=(board_payload or {}).get("role"),
+            path_label=(board_payload or {}).get("path_label"),
+            medium=(board_payload or {}).get("medium"),
+            short_description=eng_fields.get("short_description"),
+        )
+
+        endpoint_ctx = None
+        if matched_board:
+            endpoint_ctx = SpanEndpointRepository(self.db).endpoint_context_for_board(
+                matched_board.board_id
+            )
+
+        path_label = None
+        if board_payload and board_payload.get("path_type"):
+            path_label = {
+                "WORKING": "TRABALHO",
+                "PROTECTION": "PROTEÇÃO",
+                "SHARED": "TRABALHO + PROTEÇÃO",
+            }.get(board_payload["path_type"], board_payload["path_type"])
+
+        source_site = (endpoint_ctx or {}).get("source_site") or site_code
+        destination_site = (endpoint_ctx or {}).get("destination_site") or (
+            (board_payload or {}).get("neighbor_site")
+        )
+        span_name = (endpoint_ctx or {}).get("span_name") or (board_payload or {}).get("span_name")
+
         return {
             "alarm_id": str(alarm.id),
             "severity": alarm.severity,
@@ -200,6 +316,8 @@ class OpticalInventoryRepository:
             "friendly_description": friendly["friendly_description"],
             "friendly_impact": friendly["friendly_impact"],
             "friendly_action": friendly["friendly_action"],
+            "friendly_alarm_title": friendly_alarm_title_val,
+            "friendly_alarm_line": friendly_alarm_line_val,
             "operational_name": friendly.get("operational_name"),
             "operational_purpose": friendly.get("operational_purpose"),
             "impact_description": friendly.get("impact_description"),
@@ -218,6 +336,25 @@ class OpticalInventoryRepository:
             "potential_impact": potential_impact,
             "alarm_mapping": alarm_mapping,
             "recommended_runbook": alarm_mapping.get("recommended_runbook") if alarm_mapping else None,
+            "source_site": source_site,
+            "destination_site": destination_site,
+            "span_name": span_name,
+            "path_type": (board_payload or {}).get("path_type"),
+            "path_label": path_label,
+            "endpoint_context": endpoint_ctx,
+            "structured_friendly": friendly.get("structured_friendly"),
+            "neighbor_site": (board_payload or {}).get("neighbor_site"),
+            "neighbor_name": (board_payload or {}).get("neighbor_name"),
+            "direction_label": (board_payload or {}).get("direction_label"),
+            "medium": (board_payload or {}).get("medium"),
+            "endpoint_side": (board_payload or {}).get("endpoint_side"),
+            "complementary_board": (board_payload or {}).get("complementary_board"),
+            "short_description": (board_payload or {}).get("short_description"),
+            "card_short_model": (board_payload or {}).get("card_short_model"),
+            "board_code": (board_payload or {}).get("board_code"),
+            "card_id": (board_payload or {}).get("card_id"),
+            "protection_board": (endpoint_ctx or {}).get("protection_board")
+            or (board_payload or {}).get("protection_pair_board_id"),
         }
 
     def _alarm_mapping_for(self, alarm_type: str) -> dict | None:
@@ -247,15 +384,16 @@ class OpticalInventoryRepository:
         boards = list(self.db.scalars(select(OpticalBoard)).all())
         physical_id = DwdmInventoryRepository.extract_physical_id(alarm.device_name) or DwdmInventoryRepository.extract_physical_id(alarm.board)
 
-        if physical_id and site_code:
-            exact = self.db.scalar(
-                select(OpticalBoard).where(
-                    OpticalBoard.site == site_code,
-                    OpticalBoard.physical_id == physical_id,
+        if physical_id:
+            if site_code:
+                exact = self.db.scalar(
+                    select(OpticalBoard).where(
+                        OpticalBoard.site == site_code,
+                        OpticalBoard.physical_id == physical_id,
+                    )
                 )
-            )
-            if exact:
-                return exact
+                if exact:
+                    return exact
             exact_any = self.db.scalar(
                 select(OpticalBoard).where(OpticalBoard.physical_id == physical_id)
             )
@@ -322,6 +460,21 @@ class OpticalInventoryRepository:
         display_label = self._roles_repo.board_display_label(
             board.board_id, board.board_model, role_name
         )
+        if board.operational_role:
+            display_label = f"{board.operational_role} (#{board.physical_id})" if board.physical_id else board.operational_role
+
+        protection_pair = self._protection_pair_summary(board)
+        impact = role_ctx.get("impact_description")
+        if board.path_type == "WORKING" and protection_pair:
+            impact = impact or "Nenhuma interrupção imediata — enlace de proteção disponível."
+        elif board.path_type == "PROTECTION":
+            impact = impact or "Enlace de proteção em alerta — serviço principal pode estar degradado."
+
+        pair_pid = protection_pair.get("physical_id") if protection_pair else None
+        engineering = enrich_board_engineering_fields(
+            board,
+            complementary_physical_id=pair_pid,
+        )
 
         return {
             "id": str(board.id),
@@ -335,13 +488,33 @@ class OpticalInventoryRepository:
             "operational_name": role_ctx.get("operational_name"),
             "operational_purpose": role_ctx.get("operational_purpose"),
             "operational_function": board.operational_function,
-            "impact_description": role_ctx.get("impact_description"),
+            "impact_description": impact,
             "operator_hint": role_ctx.get("operator_hint"),
             "hermes_hint": role_ctx.get("hermes_hint"),
             "display_label": display_label,
             "optical_direction": board.optical_direction,
             "side_a": board.side_a,
             "side_b": board.side_b,
+            "neighbor_site": board.neighbor_site,
+            "affected_neighbor": board.affected_neighbor,
+            "span_name": board.span_name,
+            "span_site_a": board.span_site_a,
+            "span_site_b": board.span_site_b,
+            "path_type": board.path_type,
+            "transport_medium": board.transport_medium,
+            "operational_role": board.operational_role,
+            "protection_pair_board_id": board.protection_pair_board_id,
+            "protection_pair": protection_pair,
+            **engineering,
+            "span_engineering": {
+                "neighbor_site": board.neighbor_site,
+                "affected_neighbor": board.affected_neighbor,
+                "span_name": board.span_name,
+                "path_type": board.path_type,
+                "transport_medium": board.transport_medium,
+                "operational_role": board.operational_role,
+                "protection_pair": protection_pair,
+            },
             "description": board.description,
             "board_type": {
                 "id": str(board_type.id),
@@ -359,6 +532,27 @@ class OpticalInventoryRepository:
             else None,
             "dependency_count": len(deps),
             "dependencies": deps,
+        }
+
+    def _protection_pair_summary(self, board: OpticalBoard) -> dict | None:
+        if not board.protection_pair_board_id:
+            return None
+        pair = self.db.scalar(
+            select(OpticalBoard).where(OpticalBoard.board_id == board.protection_pair_board_id)
+        )
+        if not pair:
+            return {"board_id": board.protection_pair_board_id}
+        role_name = normalize_role_name(pair.role) or pair.role
+        return {
+            "board_id": pair.board_id,
+            "physical_id": pair.physical_id,
+            "path_type": pair.path_type,
+            "transport_medium": pair.transport_medium,
+            "operational_role": pair.operational_role,
+            "span_name": pair.span_name,
+            "display_label": pair.operational_role or self._roles_repo.board_display_label(
+                pair.board_id, pair.board_model, role_name
+            ),
         }
 
     def _dependencies_for_board(self, board_id: str) -> list[dict]:
@@ -401,13 +595,26 @@ class OpticalInventoryRepository:
         board = self.db.scalar(
             select(OpticalBoard).where(OpticalBoard.board_id == board_id)
         )
-        if board:
-            links = list(self.db.scalars(select(OpticalLink)).all())
+        if board and board.neighbor_site and board.path_type:
+            links = list(
+                self.db.scalars(
+                    select(OpticalLink).where(
+                        or_(
+                            (OpticalLink.site_a == board.site) & (OpticalLink.site_b == board.neighbor_site),
+                            (OpticalLink.site_a == board.neighbor_site) & (OpticalLink.site_b == board.site),
+                        ),
+                        OpticalLink.path_role == (
+                            board.path_type if board.path_type != "SHARED" else "WORKING"
+                        ),
+                    )
+                ).all()
+            )
             for link in links:
-                if link.site_a == board.site or link.site_b == board.site:
-                    neighbor = link.site_b if link.site_a == board.site else link.site_a
+                neighbor = link.site_b if link.site_a == board.site else link.site_a
+                if neighbor == board.neighbor_site:
                     impacts.append(
-                        f"Site vizinho {neighbor} pode ser afetado via span backbone ({link.distance_km} km)"
+                        f"Site vizinho {neighbor} pode ser afetado via span {board.span_name or link.span_label} "
+                        f"({link.distance_km} km, {board.path_type})"
                     )
         return impacts[:10]
 

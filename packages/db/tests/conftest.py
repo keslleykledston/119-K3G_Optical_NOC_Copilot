@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "smartapi-client" /
 from db.base import Base
 from db.testing import ensure_test_schema, require_test_database_url
 from db import models_autonomous, models_integrations, models_notifications, models_operations, models_optical_health, models_tenant  # noqa: F401
+from db import models_topology  # noqa: F401
 from db.models import SmartAPISource
 
 
@@ -59,3 +60,96 @@ def db_session(db_engine):
     )
     session.commit()
     session.close()
+
+
+@pytest.fixture
+def span_status_db(db_engine):
+    """JNDA/RLIS/ABON topology with span endpoints for status accuracy tests."""
+    from db.dwdm_engineering_map import engineering_by_board_id
+    from db.models_topology import OpticalBoard, OpticalLink, OpticalSite
+    from db.repositories.span_endpoints import SpanEndpointRepository
+
+    SessionLocal = sessionmaker(bind=db_engine)
+    session = SessionLocal()
+    tenant = "span-status-accuracy"
+
+    from db import models_tenant  # noqa: F401
+    from db.repositories.tenants import TenantRepository
+
+    tenant_repo = TenantRepository(session)
+    if not tenant_repo.get(tenant):
+        tenant_repo.create(tenant_id=tenant, name="Span Status Test", actor="test")
+
+    for table in (
+        "optical_span_status",
+        "optical_span_endpoints",
+        "alarm_state",
+        "optical_boards",
+        "optical_links",
+        "optical_sites",
+    ):
+        session.execute(text(f"DELETE FROM {table} WHERE tenant_id = :t"), {"t": tenant})
+
+    for code, seq in (("JNDA", 4), ("RLIS", 5), ("ABON", 3)):
+        session.add(
+            OpticalSite(
+                id=uuid.uuid4(),
+                tenant_id=tenant,
+                code=code,
+                name=code,
+                sequence=seq,
+                smartapi_patterns=[code],
+            )
+        )
+
+    for path_role, medium in (("WORKING", "SUBTERRÂNEO"), ("PROTECTION", "AÉREO")):
+        session.add(
+            OpticalLink(
+                id=uuid.uuid4(),
+                tenant_id=tenant,
+                site_a="JNDA",
+                site_b="RLIS",
+                distance_km=138,
+                path_role=path_role,
+                transport_medium=medium,
+                span_label="JNDA ↔ RLIS",
+            )
+        )
+    for path_role in ("WORKING", "PROTECTION"):
+        session.add(
+            OpticalLink(
+                id=uuid.uuid4(),
+                tenant_id=tenant,
+                site_a="JNDA",
+                site_b="ABON",
+                distance_km=125,
+                path_role=path_role,
+                span_label="JNDA ↔ ABON",
+            )
+        )
+
+    for board_id in ("JNDA-1670", "JNDA-1701", "JNDA-1660", "RLIS-1578", "RLIS-1703"):
+        item = engineering_by_board_id()[board_id]
+        session.add(
+            OpticalBoard(
+                id=uuid.uuid4(),
+                tenant_id=tenant,
+                site=item["site"],
+                board_id=item["board_id"],
+                board_model=item["board_model"],
+                role=item["role"],
+                physical_id=item["physical_id"],
+                neighbor_site=item["neighbor_site"],
+                span_name=item["span_name"],
+                path_type=item["path_type"],
+                transport_medium=item.get("transport_medium"),
+                operational_role=item["operational_role"],
+                protection_pair_board_id=item.get("protection_pair_board_id"),
+            )
+        )
+    session.commit()
+    SpanEndpointRepository(session).seed_from_engineering_map(tenant)
+    session.commit()
+    yield session, tenant
+    session.close()
+

@@ -40,8 +40,54 @@ class OpticalLink(Base):
     site_b: Mapped[str] = mapped_column(String(16), nullable=False)
     distance_km: Mapped[float] = mapped_column(Float, nullable=False)
     path_type: Mapped[str] = mapped_column(String(32), default="backbone")
+    path_role: Mapped[str | None] = mapped_column(String(32))
+    transport_medium: Mapped[str | None] = mapped_column(String(32))
+    span_label: Mapped[str | None] = mapped_column(String(64))
     protection: Mapped[str | None] = mapped_column(String(32))
     status: Mapped[str] = mapped_column(String(32), default="active")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class OpticalSpanStatus(Base):
+    __tablename__ = "optical_span_status"
+    __table_args__ = (
+        Index("ix_optical_span_status_site", "site_code"),
+        Index("ix_optical_span_status_neighbor", "neighbor_site"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    tenant_id: Mapped[str] = mapped_column(String(128), nullable=False, default=DEFAULT_TENANT_ID, index=True)
+    site_code: Mapped[str] = mapped_column(String(16), nullable=False)
+    neighbor_site: Mapped[str] = mapped_column(String(16), nullable=False)
+    path_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="OK")
+    active_alarm_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    active_alarm_ids: Mapped[list] = mapped_column(JSONB, nullable=False, default=list)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+
+class OpticalSpanEndpoint(Base):
+    __tablename__ = "optical_span_endpoints"
+    __table_args__ = (
+        Index("ix_optical_span_endpoints_span", "span_id"),
+        Index("ix_optical_span_endpoints_site", "site_code"),
+        Index("ix_optical_span_endpoints_board", "board_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    tenant_id: Mapped[str] = mapped_column(String(128), nullable=False, default=DEFAULT_TENANT_ID, index=True)
+    span_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("optical_links.id", ondelete="CASCADE"), nullable=False
+    )
+    site_code: Mapped[str] = mapped_column(String(16), nullable=False)
+    board_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    path_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    neighbor_site: Mapped[str] = mapped_column(String(16), nullable=False)
+    endpoint_role: Mapped[str] = mapped_column(String(16), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
@@ -76,6 +122,15 @@ class OpticalBoard(Base):
     operational_function: Mapped[str | None] = mapped_column(Text)
     side_a: Mapped[str | None] = mapped_column(String(64))
     side_b: Mapped[str | None] = mapped_column(String(64))
+    neighbor_site: Mapped[str | None] = mapped_column(String(16))
+    span_name: Mapped[str | None] = mapped_column(String(64))
+    span_site_a: Mapped[str | None] = mapped_column(String(16))
+    span_site_b: Mapped[str | None] = mapped_column(String(16))
+    path_type: Mapped[str | None] = mapped_column(String(32))
+    transport_medium: Mapped[str | None] = mapped_column(String(32))
+    operational_role: Mapped[str | None] = mapped_column(Text)
+    affected_neighbor: Mapped[str | None] = mapped_column(String(128))
+    protection_pair_board_id: Mapped[str | None] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

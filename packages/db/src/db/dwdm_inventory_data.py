@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from db.dwdm_engineering_map import all_engineering_boards, backbone_span_links
+
 
 def _board(
     site: str,
@@ -39,109 +41,13 @@ def _board(
 
 
 def all_dwdm_boards() -> list[dict[str, Any]]:
-    """Return complete board catalog for 8 backbone sites."""
-    b: list[dict] = []
+    """Return complete board catalog from DWDM-MAPA DE PLACAS (fonte primária)."""
+    return all_engineering_boards()
 
-    # MNS — Manaus
-    b += [
-        _board("MNS", "TMD400G-9A", "294", "Transponder", "L1 direção PFG / L2 direção BVA"),
-        _board("MNS", "HOA2-HA-E21211-HA", "1699", "Amplifier", "MNS ↔ PFG trabalho"),
-        _board("MNS", "HOA2-HA-E21211-HA", "2065", "Amplifier", "MNS ↔ PFG proteção"),
-        _board("MNS", "ROA1-HA-E29001", "388", "ROA", "MNS ↔ PFG trabalho"),
-        _board("MNS", "OPS-HA", "1079", "OPS", "MNS ↔ PFG", slot="07", side_a="MNS", side_b="PFG"),
-        _board("MNS", "WSS2-HA", "420", "WSS", "direção PFG", slot="01"),
-        _board("MNS", "SPVL-HB", "5485", "Supervisor", "Supervisora Manaus", slot="36"),
-    ]
 
-    # PFG — Presidente Figueiredo
-    b += [
-        _board("PFG", "TMD400G-9A", "275", "Transponder", "L1 direção ABON / L2 direção MNS"),
-        _board("PFG", "HOA2-HA-E21211-HA", "1680", "Amplifier", "PFG ↔ ABON trabalho SUB"),
-        _board("PFG", "HOA2-HA-E21211-HA", "1696", "Amplifier", "ABON ↔ PFG / PFG ↔ MNS trabalho SUB"),
-        _board("PFG", "HOA2-HA-E21211-HA", "1700", "Amplifier", "PFG ↔ ABON proteção AÉREO"),
-        _board("PFG", "HOA2-HA-E21211-HA", "2063", "Amplifier", "ABON ↔ PFG / PFG ↔ MNS proteção AÉREO"),
-        _board("PFG", "ROA1-HA-E29001-TR", "387", "ROA", "PFG ↔ MNS trabalho"),
-        _board("PFG", "OPS-HB", "2433", "OPS", "ABON ↔ PFG ↔ MNS", slot="10", side_a="ABON", side_b="PFG"),
-        _board("PFG", "WSS2-HA", "411", "WSS", "direção ABON"),
-        _board("PFG", "WSS2-HA", "417", "WSS", "direção PFG/MNS"),
-        _board("PFG", "SPVL-HB", "5462", "Supervisor", "Supervisora Presidente Figueiredo"),
-    ]
-
-    # ABON — Vila Abonari
-    b += [
-        _board("ABON", "TMD400G-9A", "278", "Transponder", "L1 direção JNDA / L2 direção PFG"),
-        _board("ABON", "HOA2-HA-E21211-HA", "1666", "Amplifier", "ABON ↔ PFG proteção AÉREO"),
-        _board("ABON", "HOA2-HA-E21211-HA", "1682", "Amplifier", "ABON ↔ JNDA trabalho"),
-        _board("ABON", "HOA2-HA-E21211-HA", "1698", "Amplifier", "ABON ↔ PFG trabalho SUB"),
-        _board("ABON", "ROA1-HA-E29001-TR", "380", "ROA", "ABON ↔ JNDA trabalho"),
-        _board("ABON", "OPS-HB", "2439", "OPS", "JNDA ↔ ABON ↔ PFG", slot="10", side_a="PFG", side_b="Desativado"),
-        _board("ABON", "WSS2-HA", "416", "WSS", "direção JNDA"),
-        _board("ABON", "WSS2-HA", "412", "WSS", "direção PFG"),
-        _board("ABON", "SPVL-HB", "5474", "Supervisor", "Supervisora Abonari"),
-    ]
-
-    # JNDA — Jundiá
-    b += [
-        _board("JNDA", "TMD400G-9A", "276", "Transponder", "L1 direção RLIS/RNP / L2 direção ABON"),
-        _board("JNDA", "HOA2-HA-E21211-HA", "1660", "Amplifier", "JNDA ↔ ABON trabalho"),
-        _board("JNDA", "HOA2-HA-E21211-HA", "1670", "Amplifier", "JNDA ↔ RLIS/RNP trabalho SUB"),
-        _board("JNDA", "HOA2-HA-E21211-HA", "1701", "Amplifier", "JNDA ↔ RLIS/RNP proteção AÉREO"),
-        _board("JNDA", "ROA1-HA-E29001-TR", "374", "ROA", "JNDA ↔ RLIS/RNP trabalho"),
-        _board("JNDA", "ROA1-HA-E29001-TR", "377", "ROA", "JNDA ↔ ABON trabalho"),
-        _board("JNDA", "ROA1-HA-E29001-TR", "381", "ROA", "JNDA ↔ RLIS/RNP proteção"),
-        _board("JNDA", "OPS-HB", "2431", "OPS", "RLIS/RNP ↔ JNDA ↔ ABON", slot="10", side_a="RLIS", side_b="Desativado"),
-        _board("JNDA", "WSS2-HA", "432", "WSS", "direção RLIS/RNP"),
-        _board("JNDA", "WSS2-HA", "433", "WSS", "direção ABON"),
-        _board("JNDA", "SPVL-HB", "5453", "Supervisor", "Supervisora Jundiá"),
-    ]
-
-    # RLIS — Rorainópolis / RNP
-    b += [
-        _board("RLIS", "TMD400G-9A", "280", "Transponder", "L1 direção NVP / L2 direção JNDA"),
-        _board("RLIS", "HOA2-HA-E21211-HA", "1578", "Amplifier", "RLIS/RNP ↔ JNDA trabalho AÉREO"),
-        _board("RLIS", "HOA2-HA-E21211-HA", "1703", "Amplifier", "RLIS/RNP ↔ JNDA proteção SUB"),
-        _board("RLIS", "EOA2-HA-E21211-GW", "2040", "Amplifier", "RLIS/RNP ↔ NVP trabalho"),
-        _board("RLIS", "ROA1-HA-E29001-TR", "376", "ROA", "RLIS/RNP ↔ JNDA trabalho"),
-        _board("RLIS", "ROA1-HA-E29001-TR", "383", "ROA", "RLIS/RNP ↔ JNDA proteção"),
-        _board("RLIS", "OPS-HB", "2426", "OPS", "NVP ↔ RLIS/RNP ↔ JNDA", slot="10", side_a="NVP", side_b="JNDA"),
-        _board("RLIS", "WSS2-HA", "428", "WSS", "direção NVP"),
-        _board("RLIS", "WSS2-HA", "422", "WSS", "direção JNDA"),
-        _board("RLIS", "SPVL-HB", "5490", "Supervisor", "Supervisora Rorainópolis"),
-    ]
-
-    # NVP — Vila Nova Paraíso
-    b += [
-        _board("NVP", "TMD400G-9A", "290", "Transponder", "L1 direção CKR / L2 direção RLIS/RNP"),
-        _board("NVP", "EOA2-HA-E21211-GW", "2039", "Amplifier", "NVP ↔ RLIS/RNP trabalho/proteção"),
-        _board("NVP", "HOA2-HA-E21211-HA", "1663", "Amplifier", "NVP ↔ CKR trabalho"),
-        _board("NVP", "OPS-HB", "2430", "OPS", "CKR ↔ NVP ↔ RLIS/RNP", slot="05", side_a="RLIS", side_b="Desativado"),
-        _board("NVP", "WSS2-HA", "427", "WSS", "direção RLIS/RNP"),
-        _board("NVP", "WSS2-HA", "434", "WSS", "direção CKR"),
-        _board("NVP", "SPVL-HB", "5480", "Supervisor", "Supervisora Novo Paraíso"),
-    ]
-
-    # CKR — Caracaraí
-    b += [
-        _board("CKR", "TMD400G-9A", "274", "Transponder", "L1 direção BVA / L2 direção NVP"),
-        _board("CKR", "HOA2-HA-E21211-HA", "1673", "Amplifier", "CKR ↔ NVP trabalho"),
-        _board("CKR", "HOA2-HA-E21211-HA", "1675", "Amplifier", "CKR ↔ BVA trabalho"),
-        _board("CKR", "ROA1-HA-E29001-TR", "384", "ROA", "CKR ↔ BVA trabalho"),
-        _board("CKR", "WSS2-HA", "421", "WSS", "direção BVA"),
-        _board("CKR", "WSS2-HA", "426", "WSS", "direção NVP"),
-        _board("CKR", "SPVL-HB", "5484", "Supervisor", "Supervisora Caracaraí"),
-    ]
-
-    # BVA — Boa Vista
-    b += [
-        _board("BVA", "TMD400G-9A", "277", "Transponder", "L1 direção CKR / L2 direção MNS"),
-        _board("BVA", "HOA2-HA-E21211-HA", "1704", "Amplifier", "BVA ↔ CKR trabalho"),
-        _board("BVA", "ROA1-HA-E29001-TR", "389", "ROA", "BVA ↔ CKR trabalho"),
-        _board("BVA", "WSS2-HA", None, "WSS", "direção CKR/BVA", suffix="WSS-CKR"),
-        _board("BVA", "WSS2-HA", None, "WSS", "direção MNS/ABON", suffix="WSS-MNS"),
-        _board("BVA", "SPVL-HB", None, "Supervisor", "Supervisora Boa Vista", suffix="SPV"),
-    ]
-
-    return b
+def all_dwdm_span_links() -> list[dict[str, Any]]:
+    """Backbone span links with WORKING and PROTECTION paths."""
+    return backbone_span_links()
 
 
 def all_dwdm_dependencies() -> list[dict[str, str]]:

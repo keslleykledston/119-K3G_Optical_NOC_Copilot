@@ -139,8 +139,10 @@ class AiContextBuilder:
                 sources.append("operational_context")
 
         operational_context = None
+        endpoint_context = None
         if dwdm_enriched_alarms:
             primary = dwdm_enriched_alarms[0]
+            endpoint_context = primary.get("endpoint_context")
             operational_context = {
                 "operational_name": primary.get("operational_name"),
                 "operational_purpose": primary.get("operational_purpose"),
@@ -150,6 +152,22 @@ class AiContextBuilder:
                 "friendly_description": primary.get("friendly_description"),
                 "friendly_impact": primary.get("friendly_impact"),
                 "friendly_action": primary.get("friendly_action"),
+                "friendly_alarm_line": primary.get("friendly_alarm_line"),
+                "friendly_alarm_title": primary.get("friendly_alarm_title"),
+                "short_description": primary.get("short_description"),
+                "source_site": primary.get("source_site"),
+                "destination_site": primary.get("destination_site"),
+                "endpoint_board": (primary.get("board") or {}).get("board_id"),
+                "neighbor_site": primary.get("neighbor_site"),
+                "neighbor_name": primary.get("neighbor_name"),
+                "direction_label": primary.get("direction_label"),
+                "path_type": primary.get("path_type"),
+                "path_label": primary.get("path_label"),
+                "medium": primary.get("medium"),
+                "endpoint_side": primary.get("endpoint_side"),
+                "complementary_board": primary.get("complementary_board"),
+                "protection_board": primary.get("protection_board"),
+                "span_name": primary.get("span_name"),
             }
 
         context = strip_secrets_from_context(
@@ -179,6 +197,7 @@ class AiContextBuilder:
                 "dwdm_narrative": dwdm_narrative,
                 "dwdm_enriched_alarms": dwdm_enriched_alarms,
                 "operational_context": operational_context,
+                "endpoint_context": endpoint_context,
             }
         )
         return context, sources
@@ -379,12 +398,17 @@ class AiContextBuilder:
                     "first_seen_at": alarm.first_seen_at.isoformat(),
                     "last_seen_at": alarm.last_seen_at.isoformat(),
                     "friendly_name": enriched.get("friendly_name"),
+                    "source_site": enriched.get("source_site"),
+                    "destination_site": enriched.get("destination_site"),
+                    "span_name": enriched.get("span_name"),
+                    "path_type": enriched.get("path_type"),
                 },
                 "site_context": {
                     "site_code": enriched.get("site_code"),
                     "site_friendly": enriched.get("site_friendly"),
                 },
                 "board_context": enriched.get("board"),
+                "endpoint_context": enriched.get("endpoint_context"),
                 "topology_context": {
                     "dependencies": enriched.get("dependencies"),
                     "potential_impact": enriched.get("potential_impact"),

@@ -11,11 +11,30 @@ class OpticalHealthSummary(BaseModel):
     degrading_metrics: int
 
 
+class BoardContextItem(BaseModel):
+    board_id: str | None = None
+    site: str | None = None
+    slot: str | None = None
+    board_model: str | None = None
+    role_name: str | None = None
+    operational_name: str | None = None
+    operational_function: str | None = None
+    display_label: str | None = None
+    optical_direction: str | None = None
+    side_a: str | None = None
+    side_b: str | None = None
+
+
 class OpticalHealthCheckItem(BaseModel):
     id: UUID
     site_code: str
     board_id: str | None
     port: str | None
+    board_label: str | None = None
+    optical_direction: str | None = None
+    slot: str | None = None
+    affected_location: str | None = None
+    board_context: BoardContextItem | None = None
     metric_type: str
     current_value: float | None
     baseline_value: float | None
@@ -30,6 +49,11 @@ class OpticalHealthTrendItem(BaseModel):
     site_code: str
     board_id: str | None
     port: str | None
+    board_label: str | None = None
+    optical_direction: str | None = None
+    slot: str | None = None
+    affected_location: str | None = None
+    board_context: BoardContextItem | None = None
     metric_type: str
     window_minutes: int
     min_value: float | None
@@ -45,6 +69,11 @@ class ProactiveAlertItem(BaseModel):
     site_code: str
     board_id: str | None
     port: str | None
+    board_label: str | None = None
+    optical_direction: str | None = None
+    slot: str | None = None
+    affected_location: str | None = None
+    board_context: BoardContextItem | None = None
     alert_type: str
     severity: str
     status: str

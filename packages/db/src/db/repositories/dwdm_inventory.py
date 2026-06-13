@@ -8,14 +8,17 @@ import uuid
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from db.dwdm_inventory_data import all_alarm_mappings, all_dwdm_boards, all_dwdm_dependencies
+from db.dwdm_inventory_data import (
+    all_alarm_mappings,
+    all_dwdm_boards,
+    all_dwdm_dependencies,
+    all_dwdm_span_links,
+)
 from db.inventory_mapping import normalize_role_name, resolve_type_from_model
 from db.models_inventory import OpticalBoardDependency, OpticalBoardRole, OpticalBoardType, OpticalSubrack
 from db.models_topology import OpticalAlarmMapping, OpticalBoard, OpticalLink, OpticalSite
-from db.dwdm_aliases import SITE_FRIENDLY
-from db.tenant_constants import DEFAULT_TENANT_ID
-
-
+from db.dwdm_aliases import SITE_FRIENDLY, SMARTAPI_SITE_PATTERNS
+from db.dwdm_engineering_map import BACKBONE_SITES
 from db.tenant_constants import DEFAULT_TENANT_ID
 
 
@@ -30,6 +33,7 @@ class DwdmInventoryRepository:
         type_by_name = self._ensure_types(counts)
         role_by_name = self._ensure_roles(counts)
         self._ensure_sites(tenant_id)
+        self._sync_smartapi_patterns(tenant_id)
         self._ensure_links(tenant_id)
         subrack_by_site = self._ensure_subracks()
 
@@ -56,6 +60,15 @@ class DwdmInventoryRepository:
                 "operational_function": item.get("operational_function"),
                 "side_a": item.get("side_a"),
                 "side_b": item.get("side_b"),
+                "neighbor_site": item.get("neighbor_site"),
+                "span_name": item.get("span_name"),
+                "span_site_a": item.get("span_site_a"),
+                "span_site_b": item.get("span_site_b"),
+                "path_type": item.get("path_type"),
+                "transport_medium": item.get("transport_medium"),
+                "operational_role": item.get("operational_role"),
+                "affected_neighbor": item.get("affected_neighbor"),
+                "protection_pair_board_id": item.get("protection_pair_board_id"),
                 "subrack_id": subrack_by_site.get(item["site"]),
                 "board_type_id": type_by_name.get(type_name).id if type_name and type_name in type_by_name else None,
                 "board_role_id": role_by_name.get(role_name).id if role_name and role_name in role_by_name else None,
@@ -91,6 +104,10 @@ class DwdmInventoryRepository:
 
         self._upsert_dependencies(counts)
         self._upsert_alarm_mappings(tenant_id, counts)
+        from db.repositories.span_endpoints import SpanEndpointRepository
+
+        endpoint_counts = SpanEndpointRepository(self.db).seed_from_engineering_map(tenant_id)
+        counts["span_endpoints"] = endpoint_counts
         self.db.commit()
         return counts
 
@@ -131,8 +148,12 @@ class DwdmInventoryRepository:
 
     def _ensure_sites(self, tenant_id: str) -> None:
         board_sites = {b["site"] for b in all_dwdm_boards()}
-        seq = 1
+        backbone_seq = {code: idx + 1 for idx, code in enumerate(BACKBONE_SITES)}
+        next_seq = len(BACKBONE_SITES) + 1
         for code in sorted(board_sites):
+            seq = backbone_seq.get(code, next_seq)
+            if code not in backbone_seq:
+                next_seq += 1
             existing = self.db.scalar(
                 select(OpticalSite).where(
                     OpticalSite.tenant_id == tenant_id,
@@ -150,27 +171,36 @@ class DwdmInventoryRepository:
                         smartapi_patterns=[code, SITE_FRIENDLY.get(code, code).upper()],
                     )
                 )
-                seq += 1
+            elif existing.sequence != seq:
+                existing.sequence = seq
         self.db.flush()
 
+    def _sync_smartapi_patterns(self, tenant_id: str) -> None:
+        """Keep Smart API locationSite patterns aligned with field inventory names."""
+        updated = 0
+        for site in self.db.scalars(
+            select(OpticalSite).where(OpticalSite.tenant_id == tenant_id)
+        ).all():
+            patterns = SMARTAPI_SITE_PATTERNS.get(site.code)
+            if patterns and site.smartapi_patterns != patterns:
+                site.smartapi_patterns = patterns
+                updated += 1
+        self.db.flush()
+        return updated
+
     def _ensure_links(self, tenant_id: str) -> None:
-        pairs = [
-            ("MNS", "PFG", 127),
-            ("PFG", "ABON", 98),
-            ("ABON", "JNDA", 125),
-            ("JNDA", "RLIS", 138),
-            ("RLIS", "NVP", 35),
-            ("NVP", "CKR", 124),
-            ("CKR", "BVA", 139),
-        ]
-        for a, b, km in pairs:
+        for item in all_dwdm_span_links():
+            a, b = item["site_a"], item["site_b"]
+            path_role = item.get("path_role")
             existing = self.db.scalar(
                 select(OpticalLink).where(
                     OpticalLink.tenant_id == tenant_id,
                     OpticalLink.site_a == a,
                     OpticalLink.site_b == b,
+                    OpticalLink.path_role == path_role,
                 )
             )
+            span_label = f"{a} ↔ {b}"
             if not existing:
                 self.db.add(
                     OpticalLink(
@@ -178,11 +208,30 @@ class DwdmInventoryRepository:
                         tenant_id=tenant_id,
                         site_a=a,
                         site_b=b,
-                        distance_km=km,
+                        distance_km=item["distance_km"],
                         path_type="backbone",
-                        protection="1+1",
+                        path_role=path_role,
+                        transport_medium=item.get("transport_medium"),
+                        span_label=span_label,
+                        protection=item.get("protection", "1+1"),
                     )
                 )
+            else:
+                existing.distance_km = item["distance_km"]
+                existing.path_role = path_role
+                existing.transport_medium = item.get("transport_medium")
+                existing.span_label = span_label
+        # Remove legacy single-path backbone links without path_role
+        for link in list(
+            self.db.scalars(
+                select(OpticalLink).where(
+                    OpticalLink.tenant_id == tenant_id,
+                    OpticalLink.path_type == "backbone",
+                    OpticalLink.path_role.is_(None),
+                )
+            ).all()
+        ):
+            self.db.delete(link)
         self.db.flush()
 
     def _ensure_subracks(self) -> dict[str, uuid.UUID]:

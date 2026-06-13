@@ -63,6 +63,10 @@ export function useTopologyLinks() {
   return useQuery({ queryKey: ["topology", "links"], queryFn: api.topologyLinks, ...opts });
 }
 
+export function useTopologyMapSegments() {
+  return useQuery({ queryKey: ["topology", "map-segments"], queryFn: api.topologyMapSegments, ...opts });
+}
+
 export function useTopologySiteDetail(code?: string) {
   return useQuery({
     queryKey: ["topology", "site", code],

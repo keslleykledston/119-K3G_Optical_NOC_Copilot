@@ -132,7 +132,10 @@ function SiteDetailPanel({ code, onClose }: { code: string; onClose: () => void 
           <div>
             <p className="mb-1 font-bold uppercase text-gray-500">{t("warroom:sitePanel.proactiveAlerts")}</p>
             {d.proactive_alerts.map((a) => (
-              <p key={a.id} className="text-cyan-300">{a.severity} · {a.reason}</p>
+              <p key={a.id} className="text-cyan-300">
+                {a.severity} · {a.board_label || a.board_id || a.site_code}
+                {a.optical_direction ? ` · ${a.optical_direction}` : ""} · {a.reason}
+              </p>
             ))}
           </div>
           <div>

@@ -25,6 +25,8 @@ COPY scripts/seed_optical_inventory.py ./scripts/seed_optical_inventory.py
 COPY scripts/seed_runbook_templates.py ./scripts/seed_runbook_templates.py
 COPY scripts/seed_tenants.py ./scripts/seed_tenants.py
 COPY scripts/seed_geomaps.py ./scripts/seed_geomaps.py
+COPY scripts/export_geomaps.py ./scripts/export_geomaps.py
+COPY scripts/repair_db_schema.py ./scripts/repair_db_schema.py
 
 ENV PYTHONPATH=/app/src:/app/packages/db/src:/app/packages/correlation-core/src:/app/packages/smartapi-client/src:/app/packages/shared-types/src:/app/packages/llm-client/src
 

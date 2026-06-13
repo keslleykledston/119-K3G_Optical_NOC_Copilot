@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from sqlalchemy import func, select, update
@@ -555,6 +556,7 @@ class GeoMapsRepository:
         sites = self.list_sites(tenant_id)
         site_map = {s.id: s for s in sites}
         links = self.list_links(tenant_id)
+        site_worst_status = self._worst_link_status_by_site(links)
         link_data = []
         for link in links:
             geom = self.get_active_geometry(link.id)
@@ -589,7 +591,11 @@ class GeoMapsRepository:
 
         style = self.get_styles(tenant_id)
         return {
-            "sites": [self._site_dict(s) for s in sites if s.is_visible],
+            "sites": [
+                self._site_dict(s, site_worst_status.get(s.id))
+                for s in sites
+                if s.is_visible
+            ],
             "links": [l for l in link_data if any(
                 gl.is_visible for gl in links if str(gl.id) == l["id"]
             )],
@@ -599,7 +605,49 @@ class GeoMapsRepository:
             "refreshed_at": self._now().isoformat(),
         }
 
-    def _site_dict(self, site: GeoSite) -> dict:
+    def _worst_link_status_by_site(self, links: list[GeoLink]) -> dict[uuid.UUID, str]:
+        priority = {
+            "fiber_cut": 6,
+            "high_attenuation": 5,
+            "minor_attenuation": 4,
+            "maintenance": 3,
+            "no_telemetry": 2,
+            "normal": 1,
+        }
+        worst: dict[uuid.UUID, tuple[str, int]] = {}
+        for link in links:
+            link_priority = priority.get(link.current_status or "normal", 0)
+            if link_priority <= 1:
+                continue
+            for site_id in (link.site_a_id, link.site_b_id):
+                current = worst.get(site_id, ("normal", 0))
+                if link_priority > current[1]:
+                    worst[site_id] = (link.current_status, link_priority)
+        return {site_id: status for site_id, (status, _) in worst.items()}
+
+    def geomap_site_status(self, connected_links: list[GeoLink]) -> str:
+        """Derive site alert level from connected geo link statuses."""
+        priority = {
+            "fiber_cut": 3,
+            "high_attenuation": 2,
+            "minor_attenuation": 1,
+            "maintenance": 1,
+            "no_telemetry": 1,
+        }
+        worst = max(
+            (priority.get(link.current_status or "normal", 0) for link in connected_links),
+            default=0,
+        )
+        if worst >= 3:
+            return "critical"
+        if worst >= 2:
+            return "warning"
+        return "ok"
+
+    def _site_dict(self, site: GeoSite, worst_link_status: str | None = None) -> dict:
+        color = site.color
+        if worst_link_status and worst_link_status != "normal":
+            color = STATUS_COLORS.get(worst_link_status, color)
         return {
             "id": str(site.id),
             "code": site.code,
@@ -610,7 +658,7 @@ class GeoMapsRepository:
             "city": site.city,
             "state": site.state,
             "icon_type": site.icon_type,
-            "color": site.color,
+            "color": color,
             "is_visible": site.is_visible,
             "site_id": str(site.site_id) if site.site_id else None,
         }
@@ -652,3 +700,39 @@ class GeoMapsRepository:
             "opacity": layer.opacity,
             "z_index": layer.z_index,
         }
+
+    def export_persistence_snapshot(self, tenant_id: str) -> dict[str, Any]:
+        from db.geomap_persistence import build_snapshot_from_repo
+
+        return build_snapshot_from_repo(self, tenant_id)
+
+    def persist_snapshot_to_file(self, tenant_id: str, path: Path | None = None) -> Path:
+        from db.geomap_persistence import write_snapshot_file
+
+        payload = self.export_persistence_snapshot(tenant_id)
+        return write_snapshot_file(payload, path)
+
+    def import_persistence_snapshot(
+        self,
+        tenant_id: str,
+        payload: dict[str, Any],
+        *,
+        actor: str = "geomap_snapshot",
+    ) -> dict[str, int]:
+        from db.geomap_persistence import import_snapshot_into_repo
+
+        return import_snapshot_into_repo(self, tenant_id, payload, actor=actor)
+
+    def restore_snapshot_from_file(
+        self,
+        tenant_id: str,
+        path: Path | None = None,
+        *,
+        actor: str = "geomap_snapshot",
+    ) -> dict[str, int]:
+        from db.geomap_persistence import read_snapshot_file
+
+        payload = read_snapshot_file(path)
+        if not payload:
+            return {"sites_updated": 0, "links_updated": 0, "geometries_restored": 0}
+        return self.import_persistence_snapshot(tenant_id, payload, actor=actor)

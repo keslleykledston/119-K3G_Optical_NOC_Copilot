@@ -60,6 +60,8 @@ services:
       <<: *llm-env
     ports:
       - "8000:8000"
+    volumes:
+      - ./data:/app/data
     depends_on:
       postgres-timescale:
         condition: service_healthy

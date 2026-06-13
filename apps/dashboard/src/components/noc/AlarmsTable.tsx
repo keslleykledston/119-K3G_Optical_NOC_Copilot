@@ -95,13 +95,10 @@ export function AlarmsTable({ alarms, loading, sortBy, sortDir, onSort }: Alarms
               <td className="px-3 py-2.5">
                 <SeverityBadge severity={a.severity} />
               </td>
-              <td className="px-3 py-2.5 text-xs max-w-[18rem]" title={a.friendly_description ?? a.friendly_name ?? a.alarm_name}>
+              <td className="px-3 py-2.5 text-xs max-w-[24rem]" title={a.friendly_alarm_line ?? a.friendly_description ?? a.alarm_name}>
                 <div className="font-medium text-emerald-200 truncate">
-                  {a.friendly_description ?? a.friendly_name ?? a.alarm_name}
+                  {a.friendly_alarm_line ?? a.friendly_description ?? a.friendly_name ?? a.alarm_name}
                 </div>
-                {a.operational_name && (
-                  <div className="truncate text-[10px] text-gray-500">{a.operational_name}</div>
-                )}
               </td>
               <td className="px-3 py-2.5 font-mono text-xs text-gray-300">{a.site_name}</td>
               <td className="px-3 py-2.5 font-mono text-xs text-gray-200">{a.device_name}</td>

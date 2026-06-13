@@ -177,9 +177,75 @@ def test_attenuation_alarm_yellow_orange(status_session):
     session.commit()
 
     links = repo.list_links("default")
-    attenuated = [l for l in links if l.current_status in ("minor_attenuation", "high_attenuation")]
-    assert attenuated
-    assert attenuated[0].current_color in ("#eab308", "#f97316")
+    assert all(l.current_status == "normal" for l in links)
+
+
+def test_major_attenuation_alarm_affects_link(status_session):
+    from db.models import AlarmState
+
+    session, repo, engine, source = status_session
+
+    alarm_major = AlarmState(
+        id=uuid.uuid4(),
+        tenant_id="default",
+        source_id=source.id,
+        external_id="ext-att-major",
+        external_hash="hash2b",
+        severity="MAJOR",
+        priority="P2",
+        alarm_type="OPTICAL",
+        alarm_name="High attenuation on RX power",
+        device_name="MNS-1699",
+        site_name="MNS",
+        board="MNS-1699",
+        status="ACTIVE",
+        first_seen_at=datetime.now(timezone.utc),
+        last_seen_at=datetime.now(timezone.utc),
+        raw_payload={},
+    )
+    session.add(alarm_major)
+    session.commit()
+
+    engine.refresh_all("default")
+    session.commit()
+
+    links = repo.list_links("default")
+    impacted = [l for l in links if l.current_status in ("high_attenuation", "fiber_cut")]
+    assert impacted
+    assert impacted[0].current_color in ("#ef4444", "#f97316")
+
+
+def test_optical_map_only_alarm_ignored(status_session):
+    from db.models import AlarmState
+
+    session, repo, engine, source = status_session
+
+    alarm = AlarmState(
+        id=uuid.uuid4(),
+        tenant_id="default",
+        source_id=source.id,
+        external_id="ext-gain-minor",
+        external_hash="hash4",
+        severity="MINOR",
+        priority="P4",
+        alarm_type="GAIN",
+        alarm_name="Ganho fora da região controlada.",
+        device_name="ABON-2439",
+        site_name="ABON",
+        board="ABON-2439",
+        status="ACTIVE",
+        first_seen_at=datetime.now(timezone.utc),
+        last_seen_at=datetime.now(timezone.utc),
+        raw_payload={},
+    )
+    session.add(alarm)
+    session.commit()
+
+    engine.refresh_all("default")
+    session.commit()
+
+    links = repo.list_links("default")
+    assert all(l.current_status == "normal" for l in links)
 
 
 def test_status_history_written(status_session):

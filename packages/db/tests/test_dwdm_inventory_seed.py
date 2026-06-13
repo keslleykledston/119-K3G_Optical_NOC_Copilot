@@ -14,6 +14,8 @@ def test_dwdm_aliases():
 def test_dwdm_inventory_seed(db_session):
     session, _ = db_session
     from db import models_inventory, models_topology  # noqa: F401
+    from db.dwdm_engineering_map import BACKBONE_SITES
+    from db.models_topology import OpticalSite
 
     repo = DwdmInventoryRepository(session)
     counts = repo.seed_full_inventory("default")
@@ -24,6 +26,17 @@ def test_dwdm_inventory_seed(db_session):
     assert coverage["sites_mapped"] == 8
     assert coverage["boards_total"] >= 60
     assert coverage["coverage_percentage"] >= 95
+
+    sites = {
+        s.code: s.sequence
+        for s in session.scalars(
+            __import__("sqlalchemy", fromlist=["select"]).select(OpticalSite).where(
+                OpticalSite.tenant_id == "default"
+            )
+        ).all()
+    }
+    for idx, code in enumerate(BACKBONE_SITES):
+        assert sites.get(code) == idx + 1, f"{code} sequence should be {idx + 1}, got {sites.get(code)}"
 
 
 def test_alarm_friendly_names():

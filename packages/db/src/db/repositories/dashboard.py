@@ -3,32 +3,51 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from db.alarm_dedup import deduplicate_active_alarms
+from db.alarm_filters import production_source_ids_subquery
+from db.dwdm_aliases import normalize_site_code
+from db.inventory_mapping import resolve_site_code
 from db.models import AlarmEvent, AlarmState, CollectorRun, InventoryDevice, InventoryPort, Measure
+from db.repositories.optical_inventory import OpticalInventoryRepository
 
 
 class DashboardRepository:
     def __init__(self, db: Session):
         self.db = db
 
+    def _load_active_alarms(self) -> list[AlarmState]:
+        active = list(
+            self.db.scalars(
+                select(AlarmState).where(
+                    AlarmState.status == "ACTIVE",
+                    AlarmState.source_id.in_(production_source_ids_subquery()),
+                )
+            ).all()
+        )
+        active, _ = deduplicate_active_alarms(active)
+        return active
+
     def get_overview(self) -> dict:
-        summary_rows = self.db.execute(
-            select(AlarmState.severity, func.count())
-            .where(AlarmState.status == "ACTIVE")
-            .group_by(AlarmState.severity)
-        ).all()
-        by_severity = {sev: cnt for sev, cnt in summary_rows}
+        active = self._load_active_alarms()
+        by_severity: dict[str, int] = {}
+        for alarm in active:
+            by_severity[alarm.severity] = by_severity.get(alarm.severity, 0) + 1
 
-        sites_impacted = self.db.scalar(
-            select(func.count(func.distinct(AlarmState.site_name))).where(
-                AlarmState.status == "ACTIVE"
+        inv = OpticalInventoryRepository(self.db)
+        sites = inv._load_sites()
+        site_codes: set[str] = set()
+        devices: set[str] = set()
+        for alarm in active:
+            site_resolved = resolve_site_code(alarm.site_name, sites) or normalize_site_code(
+                alarm.site_name
             )
-        ) or 0
-
-        devices_with_alarms = self.db.scalar(
-            select(func.count(func.distinct(AlarmState.device_name))).where(
-                AlarmState.status == "ACTIVE"
-            )
-        ) or 0
+            board = inv._match_board(alarm, site_resolved)
+            if board:
+                site_codes.add(board.site)
+            elif site_resolved:
+                site_codes.add(site_resolved)
+            if alarm.device_name:
+                devices.add(alarm.device_name)
 
         last_run = self.db.scalar(
             select(CollectorRun)
@@ -42,9 +61,9 @@ class DashboardRepository:
             "major": by_severity.get("MAJOR", 0),
             "minor": by_severity.get("MINOR", 0),
             "warning": by_severity.get("WARNING", 0),
-            "total_active": sum(by_severity.values()),
-            "sites_impacted": sites_impacted,
-            "devices_with_alarms": devices_with_alarms,
+            "total_active": len(active),
+            "sites_impacted": len(site_codes),
+            "devices_with_alarms": len(devices),
             "last_collection_at": last_run.finished_at or last_run.started_at if last_run else None,
             "last_collection_status": last_run.status if last_run else None,
         }
@@ -55,7 +74,12 @@ class DashboardRepository:
         def _group_active(column):
             rows = self.db.execute(
                 select(column, func.count())
-                .where(AlarmState.status == "ACTIVE", column.isnot(None), column != "")
+                .where(
+                    AlarmState.status == "ACTIVE",
+                    AlarmState.source_id.in_(production_source_ids_subquery()),
+                    column.isnot(None),
+                    column != "",
+                )
                 .group_by(column)
                 .order_by(func.count().desc())
                 .limit(15)
@@ -83,7 +107,10 @@ class DashboardRepository:
                 AlarmState.device_name.label("device_uid"),
                 func.count().label("active_alarms"),
             )
-            .where(AlarmState.status == "ACTIVE")
+            .where(
+                AlarmState.status == "ACTIVE",
+                AlarmState.source_id.in_(production_source_ids_subquery()),
+            )
             .group_by(AlarmState.device_name)
             .subquery()
         )

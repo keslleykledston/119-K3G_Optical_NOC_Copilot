@@ -266,8 +266,11 @@
       "noNeighbors": "Sem vizinhos diretos.",
       "neighborDetail": "{{distance}} km · {{direction}}",
       "neighborAlarms": "{{count}} alarmes · {{linkStatus}}",
+      "neighborPathStatus": "Trabalho: {{working}} / Proteção: {{protection}}",
       "boards": "Placas",
       "boardsCount": "Placas ({{count}})",
+      "expand": "Expandir",
+      "collapse": "Recolher",
       "noBoards": "Nenhuma placa cadastrada.",
       "dependencies": "Dependências",
       "activeAlarms": "Alarmes ativos",
@@ -278,7 +281,17 @@
         "ok": "OK",
         "warning": "Warning (1-2 alarmes)",
         "critical": "Critical (3+ alarmes)",
-        "degradation": "Degradação proativa"
+        "degradation": "Degradação proativa",
+        "protectionActive": "Proteção ativa",
+        "endpointFormat": "Trecho: site ---<>--- vizinho (cor por endpoint)",
+        "dualPath": "Duas linhas por trecho: Proteção (topo) · Trabalho (base)"
+      },
+      "noEndpointAlarms": "Sem alarmes recentes",
+      "tooltip": {
+        "path": "Path",
+        "neighbor": "Vizinho",
+        "protection": "Proteção",
+        "alarms": "Alarmes"
       }
     },
     "opticalInventory": {
@@ -303,6 +316,10 @@
         "model": "Modelo",
         "role": "Função",
         "function": "Função operacional",
+        "neighbor": "Vizinho",
+        "path": "Path",
+        "protection": "Proteção associada",
+        "impact": "Impacto",
         "direction": "Direção óptica",
         "sideA": "Lado A",
         "sideB": "Lado B",
@@ -311,9 +328,23 @@
       "inventoryAlarms": "Alarmes com contexto de inventário",
       "fields": {
         "site": "Site",
+        "origin": "Origem",
+        "destination": "Destino",
+        "span": "Trecho",
+        "path": "Path",
         "role": "Função",
         "board": "Placa",
         "dependencies": "Dependências"
+      },
+      "engineering": {
+        "span": "Trecho",
+        "neighbor": "Vizinho",
+        "path": "Path",
+        "working": "TRABALHO",
+        "protection": "PROTEÇÃO",
+        "protectionAvailable": "Proteção disponível",
+        "protects": "Protege",
+        "impact": "Impacto operacional"
       }
     },
     "opticalHealth": {
@@ -334,6 +365,13 @@
       "recentChecks": "Checks recentes",
       "trends": "Tendências (30 min)",
       "port": "porta",
+      "slot": "slot",
+      "affectedBoard": "Placa afetada",
+      "affectedDirection": "Direção óptica",
+      "current": "atual",
+      "baseline": "baseline",
+      "drop": "queda",
+      "observing": "em observação",
       "acknowledge": "Reconhecer",
       "resolve": "Resolver",
       "explainRisk": "Explicar risco",

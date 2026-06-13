@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from db.geomap_coords import STATUS_COLORS
 from db.models import AlarmState
+from db.optical_alarm_visibility import filter_geomap_impacting_alarms
 from db.models_geomaps import GeoEventBinding, GeoLink, GeoLinkStatusHistory
 from db.models_topology import OpticalBoard, OpticalDependency, OpticalLink
 
@@ -84,13 +85,15 @@ class GeoMapStatusEngine:
                 select(GeoEventBinding).where(GeoEventBinding.tenant_id == tenant_id)
             ).all()
         )
-        active_alarms = list(
-            self.db.scalars(
-                select(AlarmState).where(
-                    AlarmState.tenant_id == tenant_id,
-                    AlarmState.status == "ACTIVE",
-                )
-            ).all()
+        active_alarms = filter_geomap_impacting_alarms(
+            list(
+                self.db.scalars(
+                    select(AlarmState).where(
+                        AlarmState.tenant_id == tenant_id,
+                        AlarmState.status == "ACTIVE",
+                    )
+                ).all()
+            )
         )
 
         board_to_links = self._build_board_link_map(tenant_id)
@@ -286,11 +289,9 @@ class GeoMapStatusEngine:
             if re.search(pattern, text, re.IGNORECASE):
                 return "no_telemetry"
 
-        sev = (alarm.severity or "").lower()
-        if sev in ("critical", "major"):
+        sev = (alarm.severity or "").upper()
+        if sev in ("CRITICAL", "MAJOR"):
             return "fiber_cut"
-        if sev in ("minor", "warning"):
-            return "minor_attenuation"
 
         return "normal"
 

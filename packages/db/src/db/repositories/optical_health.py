@@ -14,6 +14,7 @@ from db.models_optical_health import OpticalHealthCheck, OpticalHealthTrend, Pro
 from db.models_topology import OpticalSite
 from db.optical_health_rules import (
     TREND_WINDOW_MINUTES,
+    analyze_power_drop,
     compute_baseline,
     compute_trend,
     deviation_percent,
@@ -23,6 +24,7 @@ from db.optical_health_rules import (
 from db.repositories.audit import AuditRepository
 from db.repositories.case_similarity import CaseSimilarityRepository
 from db.repositories.measures import MeasureRepository
+from db.repositories.optical_inventory import OpticalInventoryRepository
 
 
 class OpticalHealthRepository:
@@ -30,6 +32,7 @@ class OpticalHealthRepository:
         self.db = db
         self.audit = AuditRepository(db)
         self._measures = MeasureRepository(db)
+        self._inventory = OpticalInventoryRepository(db)
         self._sites_cache: dict[str, list[OpticalSite]] = {}
 
     def _sites(self, tenant_id: str) -> list[OpticalSite]:
@@ -107,6 +110,69 @@ class OpticalHealthRepository:
         matches.sort(key=lambda m: m["score"], reverse=True)
         return matches[:limit]
 
+    def _board_context(self, site_code: str, board_id: str | None) -> dict | None:
+        if not board_id:
+            return None
+        return self._inventory.board_context_for_device(site_code, board_id)
+
+    @staticmethod
+    def _format_affected_location(
+        *,
+        site_code: str,
+        board_id: str | None,
+        port: str | None,
+        board_ctx: dict | None,
+        metric_type: str | None = None,
+    ) -> str:
+        parts: list[str] = [site_code]
+        if board_ctx:
+            label = board_ctx.get("display_label") or board_ctx.get("operational_name")
+            if label:
+                parts.append(str(label))
+            elif board_id:
+                parts.append(board_id)
+            if board_ctx.get("slot"):
+                parts.append(f"slot {board_ctx['slot']}")
+        elif board_id:
+            parts.append(board_id)
+        if board_ctx and board_ctx.get("optical_direction"):
+            parts.append(f"dir. {board_ctx['optical_direction']}")
+        if port:
+            parts.append(f"porta {port}")
+        if metric_type:
+            parts.append(metric_type)
+        return " · ".join(parts)
+
+    def _enrich_health_row(
+        self,
+        *,
+        site_code: str,
+        board_id: str | None,
+        port: str | None,
+        metric_type: str | None = None,
+        evidence: dict | None = None,
+    ) -> dict:
+        board_ctx = self._board_context(site_code, board_id)
+        metric = metric_type or (evidence or {}).get("metric_type")
+        return {
+            "board_context": board_ctx,
+            "board_label": (
+                board_ctx.get("display_label")
+                or board_ctx.get("operational_name")
+                if board_ctx
+                else board_id
+            ),
+            "optical_direction": board_ctx.get("optical_direction") if board_ctx else None,
+            "slot": board_ctx.get("slot") if board_ctx else None,
+            "affected_location": self._format_affected_location(
+                site_code=site_code,
+                board_id=board_id,
+                port=port,
+                board_ctx=board_ctx,
+                metric_type=metric if isinstance(metric, str) else None,
+            ),
+        }
+
     def _open_alert_exists(
         self,
         tenant_id: str,
@@ -150,6 +216,18 @@ class OpticalHealthRepository:
         ):
             return None
 
+        board_ctx = self._board_context(site_code, board_id)
+        location = self._format_affected_location(
+            site_code=site_code,
+            board_id=board_id,
+            port=port,
+            board_ctx=board_ctx,
+            metric_type=evidence.get("metric_type"),
+        )
+        enriched_reason = reason
+        if board_ctx and location not in (reason or ""):
+            enriched_reason = f"{location} — {reason}"
+
         alert = ProactiveAlert(
             id=uuid.uuid4(),
             tenant_id=tenant_id,
@@ -159,8 +237,12 @@ class OpticalHealthRepository:
             alert_type=alert_type,
             severity=severity,
             status="open",
-            reason=reason,
-            evidence_json=evidence,
+            reason=enriched_reason,
+            evidence_json={
+                **evidence,
+                "board_context": board_ctx,
+                "affected_location": location,
+            },
         )
         self.db.add(alert)
         self.db.flush()
@@ -286,20 +368,32 @@ class OpticalHealthRepository:
                 else None
             )
 
+            power_drop = None
+            if metric in ("RX_POWER", "TX_POWER") and values_30:
+                power_drop = analyze_power_drop(values_30, baseline=baseline)
+
             findings = evaluate_rules(
                 metric_type=metric,
                 current_value=current,
                 baseline=baseline,
                 trend=trend,
+                recent_values=values_30,
             )
 
             check_status = "unknown"
             check_reason = "Dados insuficientes para baseline"
             if findings:
                 real = [f for f in findings if f.alert_type != "OK"]
+                observing = [f for f in findings if f.check_status == "observing"]
                 if real:
-                    check_status = max(real, key=lambda f: {"warning": 1, "critical": 2}.get(f.severity, 0)).check_status
+                    check_status = max(
+                        real,
+                        key=lambda f: {"warning": 1, "critical": 2}.get(f.severity, 0),
+                    ).check_status
                     check_reason = real[0].reason
+                elif observing:
+                    check_status = "observing"
+                    check_reason = observing[0].reason
                 else:
                     check_status = "ok"
                     check_reason = findings[0].reason
@@ -338,6 +432,23 @@ class OpticalHealthRepository:
             for finding in findings:
                 if finding.alert_type == "OK":
                     continue
+                evidence = {
+                    "metric_type": metric,
+                    "current_value": current,
+                    "baseline_value": baseline.value,
+                    "slope": trend.slope,
+                    "deviation_percent": dev_pct,
+                    "recent_samples": values_30[-6:] if values_30 else [],
+                }
+                if power_drop is not None:
+                    evidence["power_drop_analysis"] = {
+                        "reference_dbm": power_drop.reference_dbm,
+                        "current_dbm": power_drop.current_dbm,
+                        "drop_dbm": round(power_drop.drop_dbm, 3),
+                        "pattern": power_drop.pattern,
+                        "sustained": power_drop.sustained,
+                        "confirmation_samples": power_drop.confirmation_samples,
+                    }
                 alert = self._create_alert(
                     tenant_id,
                     site_code=site_code,
@@ -346,13 +457,7 @@ class OpticalHealthRepository:
                     alert_type=finding.alert_type,
                     severity=finding.severity,
                     reason=finding.reason,
-                    evidence={
-                        "metric_type": metric,
-                        "current_value": current,
-                        "baseline_value": baseline.value,
-                        "slope": trend.slope,
-                        "deviation_percent": dev_pct,
-                    },
+                    evidence=evidence,
                     actor=actor,
                 )
                 if alert:
@@ -573,8 +678,13 @@ class OpticalHealthRepository:
         self.db.commit()
         return self._alert_to_dict(alert)
 
-    @staticmethod
-    def _check_to_dict(row: OpticalHealthCheck) -> dict:
+    def _check_to_dict(self, row: OpticalHealthCheck) -> dict:
+        enrichment = self._enrich_health_row(
+            site_code=row.site_code,
+            board_id=row.board_id,
+            port=row.port,
+            metric_type=row.metric_type,
+        )
         return {
             "id": row.id,
             "site_code": row.site_code,
@@ -587,10 +697,16 @@ class OpticalHealthRepository:
             "status": row.status,
             "reason": row.reason,
             "created_at": row.created_at,
+            **enrichment,
         }
 
-    @staticmethod
-    def _trend_to_dict(row: OpticalHealthTrend) -> dict:
+    def _trend_to_dict(self, row: OpticalHealthTrend) -> dict:
+        enrichment = self._enrich_health_row(
+            site_code=row.site_code,
+            board_id=row.board_id,
+            port=row.port,
+            metric_type=row.metric_type,
+        )
         return {
             "id": row.id,
             "site_code": row.site_code,
@@ -604,10 +720,27 @@ class OpticalHealthRepository:
             "slope": row.slope,
             "status": row.status,
             "created_at": row.created_at,
+            **enrichment,
         }
 
-    @staticmethod
-    def _alert_to_dict(row: ProactiveAlert) -> dict:
+    def _alert_to_dict(self, row: ProactiveAlert) -> dict:
+        evidence = row.evidence_json or {}
+        enrichment = self._enrich_health_row(
+            site_code=row.site_code,
+            board_id=row.board_id,
+            port=row.port,
+            evidence=evidence,
+        )
+        if not enrichment.get("board_context") and evidence.get("board_context"):
+            enrichment["board_context"] = evidence["board_context"]
+            enrichment["board_label"] = (
+                evidence["board_context"].get("display_label")
+                or evidence["board_context"].get("operational_name")
+            )
+            enrichment["optical_direction"] = evidence["board_context"].get("optical_direction")
+            enrichment["slot"] = evidence["board_context"].get("slot")
+        if evidence.get("affected_location"):
+            enrichment["affected_location"] = evidence["affected_location"]
         return {
             "id": row.id,
             "site_code": row.site_code,
@@ -617,8 +750,9 @@ class OpticalHealthRepository:
             "severity": row.severity,
             "status": row.status,
             "reason": row.reason,
-            "evidence_json": row.evidence_json or {},
+            "evidence_json": evidence,
             "related_incident_id": row.related_incident_id,
             "created_at": row.created_at,
             "resolved_at": row.resolved_at,
+            **enrichment,
         }

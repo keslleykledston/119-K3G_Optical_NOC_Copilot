@@ -31,6 +31,7 @@ from api.routers import (
     optical_inventory,
     rca,
     runbooks,
+    spans,
     status,
     system,
     topology,
@@ -75,6 +76,7 @@ app.include_router(collector.router, prefix="/api/v1")
 app.include_router(inventory.router, prefix="/api/v1")
 app.include_router(measures.router, prefix="/api/v1")
 app.include_router(topology.router, prefix="/api/v1")
+app.include_router(spans.router, prefix="/api/v1")
 app.include_router(incidents.router, prefix="/api/v1")
 app.include_router(operations.router, prefix="/api/v1")
 app.include_router(correlations.router, prefix="/api/v1")

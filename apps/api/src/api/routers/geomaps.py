@@ -27,6 +27,7 @@ from api.schemas.geomaps import (
     GeoSyncResponse,
 )
 from api.tenant import get_tenant_id
+from db.optical_alarm_visibility import filter_geomap_impacting_alarms
 from db.repositories.geomaps import GeoMapsRepository
 from db.repositories.topology import TopologyRepository
 from db.services.geomap_status_engine import GeoMapStatusEngine
@@ -45,6 +46,14 @@ def _get_engine(db: Session) -> GeoMapStatusEngine:
 
 def _actor(request: Request) -> str:
     return request.headers.get("X-User", "api")
+
+
+def _persist_geomaps(repo: GeoMapsRepository, tenant_id: str) -> None:
+    """Write GPS snapshot to data/geomaps-snapshot.json (survives rebuilds when data/ is mounted)."""
+    try:
+        repo.persist_snapshot_to_file(tenant_id)
+    except OSError:
+        pass
 
 
 @router.get("/state", response_model=GeoMapStateResponse)
@@ -148,7 +157,7 @@ def get_geo_site(
 
     alarms = []
     boards = []
-    status = "normal"
+    status = repo.geomap_site_status(connected)
     if topo:
         alarms = [
             {
@@ -158,13 +167,12 @@ def get_geo_site(
                 "board": a.board,
                 "status": a.status,
             }
-            for a in topo["active_alarms"]
+            for a in filter_geomap_impacting_alarms(topo["active_alarms"])
         ]
         boards = [
             {"board_id": b.board_id, "role": b.role, "board_model": b.board_model}
             for b in topo["boards"]
         ]
-        status = topo["site"]["status"]
 
     return GeoSiteDetailResponse(
         site=GeoSiteResponse.model_validate(site),
@@ -209,7 +217,7 @@ def get_geo_link(
                     "alarm_name": a.alarm_name,
                     "board": a.board,
                 }
-                for a in topo_a["active_alarms"]
+                for a in filter_geomap_impacting_alarms(topo_a["active_alarms"])
             )
     if site_b:
         topo_b = TopologyRepository(db).get_site_detail(tenant_id, site_b.code)
@@ -322,6 +330,7 @@ def create_geo_site(
         color=body.color,
         actor=_actor(request),
     )
+    _persist_geomaps(repo, tenant_id)
     db.commit()
     return GeoSiteResponse.model_validate(site)
 
@@ -340,6 +349,7 @@ def update_geo_site(
     )
     if not site:
         raise HTTPException(status_code=404, detail="Geo site not found")
+    _persist_geomaps(repo, tenant_id)
     db.commit()
     return GeoSiteResponse.model_validate(site)
 
@@ -363,6 +373,7 @@ def create_geo_link(
         default_color=body.default_color,
         actor=_actor(request),
     )
+    _persist_geomaps(repo, tenant_id)
     db.commit()
     return GeoLinkResponse.model_validate(link)
 
@@ -381,6 +392,7 @@ def update_geo_link(
     )
     if not link:
         raise HTTPException(status_code=404, detail="Geo link not found")
+    _persist_geomaps(repo, tenant_id)
     db.commit()
     return GeoLinkResponse.model_validate(link)
 
@@ -404,6 +416,7 @@ def add_geometry(
     )
     if not geom:
         raise HTTPException(status_code=404, detail="Geo link not found")
+    _persist_geomaps(repo, tenant_id)
     db.commit()
     return GeoLinkGeometryResponse.model_validate(geom)
 
@@ -423,6 +436,7 @@ async def import_kmz(
     )
     if not geom:
         raise HTTPException(status_code=404, detail="Geo link not found")
+    _persist_geomaps(repo, tenant_id)
     db.commit()
     audit_request(
         request, db, "import_kmz", f"geo_link:{link_id}",
@@ -445,6 +459,7 @@ def set_active_geometry(
     )
     if not geom:
         raise HTTPException(status_code=404, detail="Geometry or link not found")
+    _persist_geomaps(repo, tenant_id)
     db.commit()
     return GeoLinkGeometryResponse.model_validate(geom)
 
@@ -529,7 +544,9 @@ def sync_topology(
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ):
-    result = GeoMapsRepository(db).sync_from_topology(tenant_id, actor=_actor(request))
+    repo = GeoMapsRepository(db)
+    result = repo.sync_from_topology(tenant_id, actor=_actor(request))
+    _persist_geomaps(repo, tenant_id)
     db.commit()
     return GeoSyncResponse(**result)
 

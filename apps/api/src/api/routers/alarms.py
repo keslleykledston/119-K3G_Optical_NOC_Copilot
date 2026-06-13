@@ -11,6 +11,8 @@ from api.schemas.alarms import (
     AlarmSummaryResponse,
     PaginatedAlarms,
 )
+from db.alarm_dedup import deduplicate_active_alarms
+from db.optical_alarm_visibility import filter_noc_visible_alarms
 from db.repositories.alarms import AlarmRepository
 from db.repositories.optical_inventory import OpticalInventoryRepository
 
@@ -29,6 +31,10 @@ def list_active_alarms(
     sort_dir: str = Query(default="desc", pattern="^(asc|desc)$"),
     offset: int = Query(default=0, ge=0),
     limit: int = Query(default=50, ge=1, le=200),
+    include_optical_only: bool = Query(
+        default=False,
+        description="Include low-risk DWDM alarms (gain drift, ALS, OPS auto-switch) visible only on Optical Map",
+    ),
     db: Session = Depends(get_db),
 ):
     repo = AlarmRepository(db)
@@ -44,6 +50,9 @@ def list_active_alarms(
         offset=offset,
         limit=limit,
     )
+    rows, duplicates = deduplicate_active_alarms(rows)
+    if not include_optical_only:
+        rows = filter_noc_visible_alarms(rows)
     inv_repo = OpticalInventoryRepository(db)
     items = []
     for row in rows:
@@ -54,10 +63,21 @@ def list_active_alarms(
         item.friendly_impact = enriched.get("friendly_impact")
         item.friendly_action = enriched.get("friendly_action")
         item.operational_name = enriched.get("operational_name")
+        item.source_site = enriched.get("source_site")
+        item.destination_site = enriched.get("destination_site")
+        item.span_name = enriched.get("span_name")
+        item.path_type = enriched.get("path_type")
+        item.path_label = enriched.get("path_label")
+        item.friendly_alarm_title = enriched.get("friendly_alarm_title")
+        item.friendly_alarm_line = enriched.get("friendly_alarm_line")
+        item.structured_friendly = enriched.get("structured_friendly")
+        item.neighbor_site = enriched.get("neighbor_site")
+        item.direction_label = enriched.get("direction_label")
+        item.short_description = enriched.get("short_description")
         items.append(item)
     return PaginatedAlarms(
         items=items,
-        total=total,
+        total=len(items) if (duplicates or not include_optical_only) else total,
         offset=offset,
         limit=limit,
     )
@@ -108,6 +128,21 @@ def get_alarm(
                 "alarm_mapping": enriched.get("alarm_mapping"),
                 "recommended_runbook": enriched.get("recommended_runbook"),
                 "dwdm_narrative": format_incident_narrative(enriched, enriched.get("alarm_mapping")),
+                "source_site": enriched.get("source_site"),
+                "destination_site": enriched.get("destination_site"),
+                "span_name": enriched.get("span_name"),
+                "path_type": enriched.get("path_type"),
+                "path_label": enriched.get("path_label"),
+                "friendly_alarm_title": enriched.get("friendly_alarm_title"),
+                "friendly_alarm_line": enriched.get("friendly_alarm_line"),
+                "structured_friendly": enriched.get("structured_friendly"),
+                "neighbor_site": enriched.get("neighbor_site"),
+                "direction_label": enriched.get("direction_label"),
+                "medium": enriched.get("medium"),
+                "endpoint_side": enriched.get("endpoint_side"),
+                "complementary_board": enriched.get("complementary_board"),
+                "short_description": enriched.get("short_description"),
+                "endpoint_context": enriched.get("endpoint_context"),
             }
         )
         data.friendly_name = enriched.get("friendly_name")
@@ -115,4 +150,9 @@ def get_alarm(
         data.friendly_impact = enriched.get("friendly_impact")
         data.friendly_action = enriched.get("friendly_action")
         data.operational_name = enriched.get("operational_name")
+        data.friendly_alarm_line = enriched.get("friendly_alarm_line")
+        data.friendly_alarm_title = enriched.get("friendly_alarm_title")
+        data.neighbor_site = enriched.get("neighbor_site")
+        data.direction_label = enriched.get("direction_label")
+        data.short_description = enriched.get("short_description")
     return data

@@ -2,11 +2,14 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from api.deps import get_db
+from api.schemas.optical_inventory import InventoryBoardResponse
 from api.schemas.topology import (
+    MapSegmentResponse,
     OpticalBoardResponse,
     OpticalLinkResponse,
     OpticalSiteResponse,
     SiteDetailResponse,
+    SpanEndpointResponse,
     TopologyPathResponse,
 )
 from api.tenant import get_tenant_id
@@ -29,8 +32,32 @@ def list_topology_links(
     db: Session = Depends(get_db),
 ):
     return [
-        OpticalLinkResponse.model_validate(l)
-        for l in TopologyRepository(db).list_links(tenant_id)
+        OpticalLinkResponse.model_validate(item)
+        for item in TopologyRepository(db).list_links_enriched(tenant_id)
+    ]
+
+
+@router.get("/map-segments", response_model=list[MapSegmentResponse])
+def list_topology_map_segments(
+    tenant_id: str = Depends(get_tenant_id),
+    db: Session = Depends(get_db),
+):
+    return [
+        MapSegmentResponse.model_validate(item)
+        for item in TopologyRepository(db).map_segments(tenant_id)
+    ]
+
+
+@router.get("/span-endpoints", response_model=list[SpanEndpointResponse])
+def list_span_endpoints(
+    tenant_id: str = Depends(get_tenant_id),
+    db: Session = Depends(get_db),
+):
+    from db.repositories.span_endpoints import SpanEndpointRepository
+
+    return [
+        SpanEndpointResponse.model_validate(item)
+        for item in SpanEndpointRepository(db).list_enriched(tenant_id)
     ]
 
 
@@ -58,12 +85,13 @@ def get_topology_site(
 
     alarms = [
         {
-            "id": a.id,
-            "severity": a.severity,
-            "alarm_type": a.alarm_type,
-            "alarm_name": a.alarm_name,
-            "device_name": a.device_name,
-            "status": a.status,
+            "id": a.get("alarm_id") or a.get("id"),
+            "severity": a["severity"],
+            "alarm_type": a["alarm_type"],
+            "alarm_name": a["alarm_name"],
+            "device_name": a["device_name"],
+            "status": "ACTIVE",
+            "friendly_alarm_line": a.get("friendly_alarm_line"),
         }
         for a in detail["active_alarms"]
     ]
@@ -71,7 +99,7 @@ def get_topology_site(
     return SiteDetailResponse(
         site=OpticalSiteResponse(**detail["site"]),
         neighbors=detail["neighbors"],
-        boards=[OpticalBoardResponse.model_validate(b) for b in detail["boards"]],
+        boards=[InventoryBoardResponse.model_validate(b) for b in detail["boards"]],
         dependencies=detail["dependencies"],
         conflicts=[
             {

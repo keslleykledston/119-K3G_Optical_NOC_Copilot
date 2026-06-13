@@ -137,6 +137,7 @@ export interface AlarmFilters {
   sort_dir?: "asc" | "desc";
   offset?: number;
   limit?: number;
+  include_optical_only?: boolean;
 }
 
 export interface OpticalSite {
@@ -152,14 +153,62 @@ export interface OpticalSite {
   created_at?: string;
 }
 
+export interface SpanEndpoint {
+  id: string;
+  span_id: string;
+  site_code: string;
+  board_id: string;
+  path_type: string;
+  neighbor_site: string;
+  endpoint_role: string;
+  endpoint_status: string;
+  endpoint_alarm_count: number;
+  endpoint_alarm_ids: string[];
+  board_model?: string | null;
+  physical_id?: string | null;
+  operational_role?: string | null;
+  operational_function?: string | null;
+  transport_medium?: string | null;
+  span_label?: string | null;
+  protection_board?: {
+    board_id?: string;
+    physical_id?: string | null;
+    operational_role?: string | null;
+  } | null;
+  recent_alarms?: {
+    id: string;
+    severity: string;
+    alarm_name: string;
+    device_name: string;
+  }[];
+}
+
 export interface OpticalLink {
   id: string;
   site_a: string;
   site_b: string;
   distance_km: number;
   path_type: string;
+  path_role?: string | null;
+  transport_medium?: string | null;
+  span_label?: string | null;
   protection: string | null;
   status: string;
+  endpoints?: SpanEndpoint[];
+}
+
+export interface MapSegment {
+  site_a: string;
+  site_b: string;
+  distance_km: number;
+  span_label: string;
+  path_role?: string | null;
+  path_type?: string | null;
+  path_label?: string | null;
+  transport_medium?: string | null;
+  medium?: string | null;
+  endpoint_a?: SpanEndpoint | null;
+  endpoint_b?: SpanEndpoint | null;
 }
 
 export interface OpticalBoard {
@@ -170,6 +219,16 @@ export interface OpticalBoard {
   board_model: string | null;
   role: string | null;
   description: string | null;
+  physical_id?: string | null;
+  operational_role?: string | null;
+  short_description?: string | null;
+  direction_label?: string | null;
+  path_type?: string | null;
+  path_label?: string | null;
+  medium?: string | null;
+  card_short_model?: string | null;
+  span_name?: string | null;
+  neighbor_site?: string | null;
 }
 
 export interface TopologyNeighbor {
@@ -177,11 +236,15 @@ export interface TopologyNeighbor {
   name: string;
   distance_km: number;
   direction: string;
-  path_type: string;
+  path_type?: string | null;
   protection: string | null;
-  link_status: string;
+  link_status?: string | null;
   alarm_count: number;
   status: string;
+  working_status?: string;
+  protection_status?: string;
+  working_label?: string;
+  protection_label?: string;
 }
 
 export interface TopologyDependency {
@@ -203,7 +266,39 @@ export interface TopologySiteDetail {
     alarm_name: string;
     device_name: string;
     status: string;
+    friendly_alarm_line?: string | null;
   }[];
+}
+
+export interface SpanStatusAuditEntry {
+  site_code: string;
+  neighbor_site: string;
+  path_type: string;
+  status: string;
+  db_status?: string | null;
+  active_alarm_count: number;
+  active_alarm_ids: string[];
+  stale: boolean;
+  reason: string;
+  justifying_alarms: Array<{
+    board_id?: string | null;
+    alarm_uid?: string | null;
+    alarm_id?: string | null;
+    alarm_name?: string | null;
+    severity?: string | null;
+    site?: string | null;
+    neighbor_site?: string | null;
+    path_type?: string | null;
+    source_table?: string;
+  }>;
+}
+
+export interface SpanStatusAuditResponse {
+  items: SpanStatusAuditEntry[];
+  stale_count: number;
+  degraded_count: number;
+  duplicates: Array<{ dedup_key: string; kept_id: string; dropped_id: string; alarm_uid?: string }>;
+  generated_at?: string | null;
 }
 
 export interface TopologyPath {
@@ -592,6 +687,18 @@ export interface InventoryBoard {
   optical_direction?: string | null;
   side_a?: string | null;
   side_b?: string | null;
+  neighbor_site?: string | null;
+  affected_neighbor?: string | null;
+  span_name?: string | null;
+  path_type?: string | null;
+  transport_medium?: string | null;
+  operational_role?: string | null;
+  protection_pair?: {
+    board_id?: string;
+    physical_id?: string | null;
+    operational_role?: string | null;
+    path_type?: string | null;
+  } | null;
   description: string | null;
   board_type: InventoryBoardType | null;
   subrack: InventorySubrack | null;
@@ -616,6 +723,13 @@ export interface EnrichedAlarmInventory {
   role: string | null;
   dependencies: InventoryDependency[];
   potential_impact: string[];
+  source_site?: string | null;
+  destination_site?: string | null;
+  span_name?: string | null;
+  path_type?: string | null;
+  path_label?: string | null;
+  neighbor_site?: string | null;
+  protection_board?: string | null;
 }
 
 export interface SiteInventory {
@@ -652,12 +766,14 @@ export const api = {
     fetchJson<AlarmMetrics>(`/api/v1/dashboard/metrics/alarms?hours=${hours}`),
   topologySites: () => fetchJson<OpticalSite[]>("/api/v1/topology/sites"),
   topologyLinks: () => fetchJson<OpticalLink[]>("/api/v1/topology/links"),
+  topologyMapSegments: () => fetchJson<MapSegment[]>("/api/v1/topology/map-segments"),
   topologyBoards: (site?: string) => {
     const q = site ? `?site=${encodeURIComponent(site)}` : "";
     return fetchJson<OpticalBoard[]>(`/api/v1/topology/boards${q}`);
   },
   topologySite: (code: string) =>
     fetchJson<TopologySiteDetail>(`/api/v1/topology/site/${encodeURIComponent(code)}`),
+  spanStatusAudit: () => fetchJson<SpanStatusAuditResponse>("/api/v1/spans/status/audit"),
   topologyPath: (code: string) =>
     fetchJson<TopologyPath>(`/api/v1/topology/path/${encodeURIComponent(code)}`),
   incidents: (filters: IncidentFilters = {}) => {
@@ -1171,6 +1287,11 @@ export interface OpticalHealthCheck {
   site_code: string;
   board_id: string | null;
   port: string | null;
+  board_label?: string | null;
+  optical_direction?: string | null;
+  slot?: string | null;
+  affected_location?: string | null;
+  board_context?: BoardContext | null;
   metric_type: string;
   current_value: number | null;
   baseline_value: number | null;
@@ -1185,6 +1306,11 @@ export interface OpticalHealthTrend {
   site_code: string;
   board_id: string | null;
   port: string | null;
+  board_label?: string | null;
+  optical_direction?: string | null;
+  slot?: string | null;
+  affected_location?: string | null;
+  board_context?: BoardContext | null;
   metric_type: string;
   window_minutes: number;
   min_value: number | null;
@@ -1195,11 +1321,30 @@ export interface OpticalHealthTrend {
   created_at: string;
 }
 
+export interface BoardContext {
+  board_id?: string | null;
+  site?: string | null;
+  slot?: string | null;
+  board_model?: string | null;
+  role_name?: string | null;
+  operational_name?: string | null;
+  operational_function?: string | null;
+  display_label?: string | null;
+  optical_direction?: string | null;
+  side_a?: string | null;
+  side_b?: string | null;
+}
+
 export interface ProactiveAlert {
   id: string;
   site_code: string;
   board_id: string | null;
   port: string | null;
+  board_label?: string | null;
+  optical_direction?: string | null;
+  slot?: string | null;
+  affected_location?: string | null;
+  board_context?: BoardContext | null;
   alert_type: string;
   severity: string;
   status: string;

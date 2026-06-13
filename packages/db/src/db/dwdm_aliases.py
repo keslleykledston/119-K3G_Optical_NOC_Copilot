@@ -10,6 +10,7 @@ SITE_ALIASES: dict[str, str] = {
     "FIGUEIREDO": "PFG",
     "PRESIDENTE FIGUEIREDO": "PFG",
     "ABON": "ABON",
+    "ABNR": "ABON",
     "ABONARI": "ABON",
     "VILA ABONARI": "ABON",
     "JNDA": "JNDA",
@@ -17,6 +18,7 @@ SITE_ALIASES: dict[str, str] = {
     "JUNDIÁ": "JNDA",
     "RLIS": "RLIS",
     "RNP": "RLIS",
+    "RNP-CNT": "RLIS",
     "RORAINOPOLIS": "RLIS",
     "RORAINÓPOLIS": "RLIS",
     "NVP": "NVP",
@@ -58,3 +60,16 @@ def friendly_site_name(code: str | None) -> str | None:
     if not code:
         return None
     return SITE_FRIENDLY.get(code.upper(), code)
+
+
+# Canonical Smart API locationSite patterns per DWDM site (source: field inventory).
+SMARTAPI_SITE_PATTERNS: dict[str, list[str]] = {
+    "MNS": ["MNS", "MANAUS", "01-INFORR-MNS"],
+    "PFG": ["PFG", "FIGUEIREDO", "02-INFORR-PFG"],
+    "ABON": ["ABON", "ABNR", "ABONARI", "03-INFORR-ABON", "03-INFORR-ABNR"],
+    "JNDA": ["JNDA", "JUNDIA", "04-INFORR-RNP-JNDA"],
+    "RLIS": ["RLIS", "RNP", "RORAINOPOLIS", "05-INFORR-RLIS", "05-INFORR-RNP-CNT"],
+    "NVP": ["NVP", "NOVA-PARAISO", "06-INFORR-NVP"],
+    "CKR": ["CKR", "CARACARAI", "07-INFORR-CKR"],
+    "BVA": ["BVA", "BOA-VISTA", "08-INFORR-BVA"],
+}

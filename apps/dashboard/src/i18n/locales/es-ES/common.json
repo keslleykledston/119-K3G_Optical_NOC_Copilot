@@ -265,8 +265,11 @@
       "noNeighbors": "Sin vecinos directos.",
       "neighborDetail": "{{distance}} km · {{direction}}",
       "neighborAlarms": "{{count}} alarmas · {{linkStatus}}",
+      "neighborPathStatus": "Trabajo: {{working}} / Protección: {{protection}}",
       "boards": "Placas",
       "boardsCount": "Placas ({{count}})",
+      "expand": "Expandir",
+      "collapse": "Contraer",
       "noBoards": "Ninguna placa registrada.",
       "dependencies": "Dependencias",
       "activeAlarms": "Alarmas activas",
@@ -277,7 +280,10 @@
         "ok": "OK",
         "warning": "Warning (1-2 alarmas)",
         "critical": "Critical (3+ alarmas)",
-        "degradation": "Degradación proactiva"
+        "degradation": "Degradación proactiva",
+        "protectionActive": "Protección activa",
+        "endpointFormat": "Tramo: sitio ---<>--- vecino (color por endpoint)",
+        "dualPath": "Dos líneas por tramo: Protección (arriba) · Trabajo (abajo)"
       }
     },
     "opticalInventory": {
@@ -333,6 +339,11 @@
       "recentChecks": "Checks recientes",
       "trends": "Tendencias (30 min)",
       "port": "puerto",
+      "slot": "slot",
+      "affectedBoard": "Placa afectada",
+      "affectedDirection": "Dirección óptica",
+      "current": "actual",
+      "baseline": "baseline",
       "acknowledge": "Reconocer",
       "resolve": "Resolver",
       "explainRisk": "Explicar riesgo",
