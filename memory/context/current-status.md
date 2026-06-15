@@ -50,6 +50,14 @@ curl http://localhost:8000/api/v1/assistant/config
 - Data Quality, Service Inventory, Dependency Graph, Config Drift
 - Tenant-Aware Collector, RBAC, foundation-worker
 
+## Phase 5.0.6 — Audit Center & Smart API Collectors ✅
+
+- Migration 036 aplicada
+- `/audit` com 7 abas operacionais
+- `/integrations` aba Smart API (CRUD, rotate token, test connection/job)
+- Collector DB-first + fallback `.env` + late detection
+- Testes: `apps/api/tests/test_audit_*.py`, `test_smartapi_*.py`, `test_collector_*.py`, dashboard vitest
+
 ## Próximo
 
 - Capacity Planner

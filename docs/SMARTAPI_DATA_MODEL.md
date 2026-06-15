@@ -113,6 +113,23 @@ Mesmo schema de `alarm/state`, inclui alarmes históricos.
 
 O cliente `smartapi-client` normaliza campos Padtec → formato K3G via `normalize.py`.
 
+## Coletores Smart API (Phase 5.0.6)
+
+Cada coletor (`smartapi_sources`) possui:
+
+| Campo | Descrição |
+|-------|-----------|
+| `name` | Identificador operacional |
+| `host`, `port`, `scheme`, `api_path` | Montam `base_url` |
+| `token_enc` | JWT criptografado (nunca exposto na API) |
+| `jobs_config` | Flags de coleta e intervalos por job (segundos) |
+
+**Intervalos padrão:** `alarm_state` 10s, `alarm_count/summary/measures` 30s, `inventory_state` 300s, `tolerance_seconds` 60.
+
+**Late detection:** se último sucesso > intervalo + tolerância → evento `collector_run_late` em `audit_logs`.
+
+**Multi-collector:** um runner por source habilitado; dados isolados por `source_id` + `tenant_id`.
+
 ## Pendências
 
 - [ ] Documentar renovação de token JWT

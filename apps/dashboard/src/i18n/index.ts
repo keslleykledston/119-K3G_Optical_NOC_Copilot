@@ -19,6 +19,7 @@ import ptBRBriefings from "./locales/pt-BR/briefings.json";
 import ptBRFoundation from "./locales/pt-BR/foundation.json";
 import ptBRLearning from "./locales/pt-BR/learning.json";
 import ptBRGeomaps from "./locales/pt-BR/geomaps.json";
+import ptBRAudit from "./locales/pt-BR/audit.json";
 
 import enUSCommon from "./locales/en-US/common.json";
 import enUSDashboard from "./locales/en-US/dashboard.json";
@@ -38,6 +39,7 @@ import enUSBriefings from "./locales/en-US/briefings.json";
 import enUSFoundation from "./locales/en-US/foundation.json";
 import enUSLearning from "./locales/en-US/learning.json";
 import enUSGeomaps from "./locales/en-US/geomaps.json";
+import enUSAudit from "./locales/en-US/audit.json";
 
 import esESCommon from "./locales/es-ES/common.json";
 import esESDashboard from "./locales/es-ES/dashboard.json";
@@ -57,6 +59,7 @@ import esESBriefings from "./locales/es-ES/briefings.json";
 import esESFoundation from "./locales/es-ES/foundation.json";
 import esESLearning from "./locales/es-ES/learning.json";
 import esESGeomaps from "./locales/es-ES/geomaps.json";
+import esESAudit from "./locales/es-ES/audit.json";
 
 export const SUPPORTED_LOCALES = ["pt-BR", "en-US", "es-ES"] as const;
 export type AppLocale = (typeof SUPPORTED_LOCALES)[number];
@@ -83,6 +86,7 @@ const resources = {
     foundation: ptBRFoundation,
     learning: ptBRLearning,
     geomaps: ptBRGeomaps,
+    audit: ptBRAudit,
   },
   "en-US": {
     common: enUSCommon,
@@ -103,6 +107,7 @@ const resources = {
     foundation: enUSFoundation,
     learning: enUSLearning,
     geomaps: enUSGeomaps,
+    audit: enUSAudit,
   },
   "es-ES": {
     common: esESCommon,
@@ -123,6 +128,7 @@ const resources = {
     foundation: esESFoundation,
     learning: esESLearning,
     geomaps: esESGeomaps,
+    audit: esESAudit,
   },
 };
 

@@ -128,6 +128,21 @@ curl "http://localhost:8000/api/v1/executive/overview?period=7d"
 curl "http://localhost:8000/api/v1/executive/export/csv?period=7d"
 ```
 
+## Phase 5.0.6 — Audit Center & Smart API Collectors
+
+- [ ] Migration `036` aplicada (`make migrate`)
+- [ ] `GET /api/v1/audit/overview` retorna métricas 24h
+- [ ] `GET /api/v1/audit/collector-health` mostra jobs e atrasos
+- [ ] Dashboard `/audit` carrega eventos reais
+- [ ] Dashboard `/integrations` aba Smart API — CRUD + test connection
+- [ ] Tokens nunca em claro na API (`[REDACTED]`)
+- [ ] Collector registra `collector_run_late` quando atrasado
+
+```bash
+curl http://localhost:8000/api/v1/audit/events -H "X-Tenant: default"
+curl http://localhost:8000/api/v1/integrations/smartapi -H "X-Tenant: default"
+```
+
 ## Phase 5.1.5 — Operational Learning Engine
 
 - [ ] Migration `028` aplicada

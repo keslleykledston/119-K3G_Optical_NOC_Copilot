@@ -9,6 +9,7 @@
   "testOk": "Teste enviado com sucesso",
   "testFail": "Falha no teste",
   "tabs": {
+    "smartapi": "Smart API DWDM",
     "telegram": "Telegram",
     "whatsapp": "WhatsApp",
     "email": "E-mail",
@@ -34,5 +35,30 @@
     "code": "HTTP",
     "attempts": "Tentativas",
     "empty": "Nenhum evento registrado"
+  },
+  "smartapi": {
+    "description": "Configure um ou mais coletores Smart API Padtec (host, porta, token, intervalos).",
+    "newCollector": "Novo coletor Smart API",
+    "collectors": "Coletores cadastrados",
+    "namePlaceholder": "Nome (ex: DWDM INFORR Principal)",
+    "host": "Host / IP",
+    "port": "Porta",
+    "apiPath": "Base path (/nms-api/v1)",
+    "tokenPlaceholder": "Token JWT (nunca exibido após salvar)",
+    "newToken": "Novo token",
+    "saveToken": "Salvar token",
+    "create": "Criar coletor",
+    "save": "Salvar alterações",
+    "edit": "Editar",
+    "rotateToken": "Atualizar token",
+    "testConnection": "Testar conexão",
+    "testJob": "Testar job",
+    "testResult": "Resultado do teste de conexão",
+    "recentRuns": "Últimas coletas",
+    "job": "Job",
+    "status": "Status",
+    "duration": "Duração",
+    "items": "Itens",
+    "empty": "Nenhum coletor Smart API configurado"
   }
 }

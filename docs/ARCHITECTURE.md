@@ -345,6 +345,18 @@ Base arquitetural para Capacity Planner, Time Machine, Digital Twin e Change Imp
 
 **Collector tenant isolation:** `tenant_id` em `alarm_state`, `alarm_history`, `inventory_devices`, `measures`, `collector_runs` (migration 023). Env `COLLECTOR_TENANT_ID`.
 
+### Audit Center & Smart API Collectors (Phase 5.0.6)
+
+**Migration 036:** estende `audit_logs` (tenant_id, severity, source, message), `collector_runs` (duration_ms, items_collected, expected_interval_seconds, late_by_seconds, is_late, details_json), `smartapi_sources` (host, port, scheme, api_path, token_enc, jobs_config).
+
+**APIs de auditoria:** `GET /api/v1/audit/events`, `/collector-runs`, `/collector-health`, `/backend-errors`, `/security-events`, `/timeline`, `/overview`.
+
+**Smart API management:** `GET/POST/PATCH /api/v1/integrations/smartapi`, `POST .../rotate-token`, `.../test-connection`, `.../test-job`.
+
+**Collector:** carrega `smartapi_sources` habilitados do banco; fallback `.env` se vazio; suporta multi-collector por tenant; loop de detecção de atraso (`collector_run_late`); intervalos por job via `jobs_config`.
+
+**Dashboard:** `/audit` (7 abas: Visão Geral, Timeline, Collectors, Workers, Erros, Segurança, Integrações); `/integrations` aba Smart API DWDM.
+
 **RBAC:** `db/permissions.py` — matrix viewer/operator/manager/admin. `api/rbac.py` — `require_permission`, `get_permissions`.
 
 **Worker:** `foundation-worker` — data quality scan + graph sync + drift detection por tenant (poll 3600s).

@@ -15,10 +15,13 @@ from sqlalchemy.orm import Session
 from db.repositories.alarms import AlarmRepository
 from db.repositories.audit import AuditRepository
 from db.repositories.collector import CollectorRepository
-from db.repositories.sources import SourceRepository
+from db.repositories.smartapi_sources import SmartApiSourceRepository
+from db.smartapi_jobs import interval_for_job, merge_jobs_config
 from db.sanitize import sanitize_log_message
 
-TRIGGERABLE_JOBS = frozenset({"alarm_state"})
+TRIGGERABLE_JOBS = frozenset(
+    {"alarm_state", "alarm_count", "alarm_summary", "inventory_state", "measures_state"}
+)
 
 
 def _tenant_id() -> str:
@@ -57,11 +60,145 @@ class CollectorJobService:
         self.config = SmartAPIConfig()
         self.client = SmartAPIClient(self.config)
 
+    def _client_for_source(self, source_id: uuid.UUID, tenant_id: str) -> tuple[uuid.UUID, SmartAPIClient]:
+        repo = SmartApiSourceRepository(self.db)
+        source = repo.get_by_id(tenant_id, source_id)
+        if not source:
+            raise LookupError("Smart API source not found")
+        token = repo.get_token(source)
+        if not token:
+            token = self.config.smartapi_token
+        config = SmartAPIConfig(
+            SMARTAPI_URL=source.base_url,
+            SMARTAPI_TOKEN=token,
+            SMARTAPI_MOCK=self.config.use_mock,
+        )
+        return source.id, SmartAPIClient(config)
+
     def _get_source_id(self) -> uuid.UUID:
-        repo = SourceRepository(self.db)
-        source = repo.get_or_create_default(_source_name(), self.config.base_url)
+        repo = SmartApiSourceRepository(self.db)
+        source = repo.get_or_create_default(_source_name(), self.config.base_url, tenant_id=_tenant_id())
         self.db.commit()
         return source.id
+
+    async def trigger_job(
+        self,
+        job_name: str,
+        *,
+        source_id: uuid.UUID | None = None,
+        tenant_id: str | None = None,
+    ) -> dict:
+        tenant = tenant_id or _tenant_id()
+        repo = CollectorRepository(self.db)
+        audit_repo = AuditRepository(self.db)
+        latest = repo.latest_by_job(job_name, source_id=source_id)
+        if latest and latest.status == "RUNNING":
+            raise RuntimeError("collection_in_progress")
+
+        if source_id:
+            sid, client = self._client_for_source(source_id, tenant)
+            source = SmartApiSourceRepository(self.db).get_by_id(tenant, source_id)
+            jobs_cfg = merge_jobs_config(source.jobs_config if source else None)
+            expected = interval_for_job(jobs_cfg, job_name)
+        else:
+            sid = self._get_source_id()
+            client = self.client
+            expected = None
+
+        run = repo.start_run(job_name, sid, tenant_id=tenant, expected_interval_seconds=expected)
+        audit_repo.log(
+            "collector_run_started",
+            f"collector/{job_name}",
+            tenant_id=tenant,
+            source="collector",
+            message=f"Coleta manual iniciada: {job_name}",
+            details={"source_id": str(sid)},
+        )
+        self.db.commit()
+
+        try:
+            await client.login()
+            if job_name == "alarm_state":
+                raw = await client.get_alarm_state(normalized=False)
+                normalized = [
+                    normalize_alarm_state(a, str(sid))
+                    for a in raw
+                    if a.get("alarmUid") or a.get("id")
+                ]
+                _, written = AlarmRepository(self.db).upsert_active_alarms(sid, normalized, tenant_id=tenant)
+                fetched = len(raw)
+                repo.finish_run(run, status="SUCCESS", records_fetched=fetched, records_written=written)
+            elif job_name in {"alarm_count", "alarm_summary"}:
+                await (client.get_alarm_count() if job_name == "alarm_count" else client.get_alarm_summary())
+                repo.finish_run(run, status="SUCCESS", records_fetched=1, records_written=0)
+            else:
+                repo.finish_run(run, status="SUCCESS", records_fetched=0, records_written=0)
+            audit_repo.log(
+                "collector_run_completed",
+                f"collector/{job_name}",
+                tenant_id=tenant,
+                source="collector",
+                message=f"Coleta manual concluída: {job_name}",
+                details={"records_fetched": run.records_fetched},
+            )
+            self.db.commit()
+        except httpx.HTTPStatusError as exc:
+            msg = sanitize_log_message(f"HTTP {exc.response.status_code}")
+            if exc.response.status_code == 401:
+                audit_repo.log(
+                    "smartapi_auth_failed",
+                    f"collector/{job_name}",
+                    tenant_id=tenant,
+                    source="smartapi",
+                    severity="ERROR",
+                    success=False,
+                    details={"status_code": 401},
+                )
+            repo.finish_run(run, status="FAILED", error_message=msg)
+            audit_repo.log(
+                "collector_run_failed",
+                f"collector/{job_name}",
+                tenant_id=tenant,
+                source="collector",
+                severity="ERROR",
+                success=False,
+                message=msg,
+            )
+            self.db.commit()
+            raise
+        except Exception as exc:
+            msg = sanitize_log_message(str(exc) or f"{type(exc).__name__}")
+            repo.finish_run(run, status="FAILED", error_message=msg)
+            audit_repo.log(
+                "collector_run_failed",
+                f"collector/{job_name}",
+                tenant_id=tenant,
+                source="collector",
+                severity="ERROR",
+                success=False,
+                message=msg,
+            )
+            self.db.commit()
+            raise
+
+        return {"run": run, "duration_ms": _duration_ms(run.started_at, run.finished_at)}
+
+    async def trigger_alarm_state(self) -> dict:
+        result = await self.trigger_job("alarm_state")
+        summary_total, count_total = await self.probe_smartapi_totals()
+        run = result["run"]
+        mismatch = _mismatch_message(
+            fetched=run.records_fetched,
+            summary_total=summary_total,
+            count_total=count_total,
+        )
+        return {
+            **result,
+            "summary_total": summary_total,
+            "count_total": count_total,
+            "mismatch_warning": mismatch is not None,
+            "mismatch_message": mismatch,
+        }
 
     async def probe_smartapi_totals(self) -> tuple[int | None, int | None]:
         if self.config.use_mock:
@@ -103,72 +240,6 @@ class CollectorJobService:
                 alarm_run.started_at if alarm_run else None,
                 alarm_run.finished_at if alarm_run else None,
             ),
-            "summary_total": summary_total,
-            "count_total": count_total,
-            "mismatch_warning": mismatch is not None,
-            "mismatch_message": mismatch,
-        }
-
-    async def trigger_alarm_state(self) -> dict:
-        repo = CollectorRepository(self.db)
-        audit_repo = AuditRepository(self.db)
-
-        latest = repo.latest_by_job("alarm_state")
-        if latest and latest.status == "RUNNING":
-            raise RuntimeError("collection_in_progress")
-
-        source_id = self._get_source_id()
-        run = repo.start_run("alarm_state", source_id, tenant_id=_tenant_id())
-        self.db.commit()
-
-        summary_total, count_total = await self.probe_smartapi_totals()
-
-        try:
-            await self.client.login()
-            raw_alarms = await self.client.get_alarm_state(normalized=False)
-            normalized = [
-                normalize_alarm_state(a, str(source_id))
-                for a in raw_alarms
-                if a.get("alarmUid") or a.get("id")
-            ]
-            alarm_repo = AlarmRepository(self.db)
-            _, written = alarm_repo.upsert_active_alarms(
-                source_id, normalized, tenant_id=_tenant_id()
-            )
-            fetched = len(raw_alarms)
-            repo.finish_run(
-                run,
-                status="SUCCESS",
-                records_fetched=fetched,
-                records_written=written,
-            )
-            self.db.commit()
-        except httpx.HTTPStatusError as exc:
-            msg = sanitize_log_message(f"HTTP {exc.response.status_code}")
-            if exc.response.status_code == 401:
-                audit_repo.log(
-                    "smartapi_auth_error",
-                    "collector/alarm_state",
-                    details={"status_code": 401},
-                    success=False,
-                )
-            repo.finish_run(run, status="FAILED", error_message=msg)
-            self.db.commit()
-            raise
-        except Exception as exc:
-            msg = sanitize_log_message(str(exc) or f"{type(exc).__name__}")
-            repo.finish_run(run, status="FAILED", error_message=msg)
-            self.db.commit()
-            raise
-
-        mismatch = _mismatch_message(
-            fetched=run.records_fetched,
-            summary_total=summary_total,
-            count_total=count_total,
-        )
-        return {
-            "run": run,
-            "duration_ms": _duration_ms(run.started_at, run.finished_at),
             "summary_total": summary_total,
             "count_total": count_total,
             "mismatch_warning": mismatch is not None,

@@ -1928,6 +1928,220 @@ export interface HermesConfig {
   auto_actions: { auto_create_incident: boolean; auto_approve_rca: boolean; auto_execute: boolean };
 }
 
+export interface AuditEventItem {
+  id: string;
+  tenant_id: string;
+  event_type: string;
+  severity: string;
+  source: string;
+  message: string;
+  details_json?: Record<string, unknown> | null;
+  actor: string;
+  ip_address?: string | null;
+  success: boolean;
+  created_at: string;
+}
+
+export interface PaginatedAuditEvents {
+  items: AuditEventItem[];
+  total: number;
+  offset: number;
+  limit: number;
+}
+
+export interface CollectorRunItem {
+  id: string;
+  tenant_id: string;
+  source_id: string | null;
+  job_name: string;
+  status: string;
+  started_at: string;
+  finished_at: string | null;
+  duration_ms: number | null;
+  items_collected: number | null;
+  records_fetched: number;
+  records_written: number;
+  error_message: string | null;
+  expected_interval_seconds: number | null;
+  late_by_seconds: number | null;
+  is_late: boolean;
+}
+
+export interface PaginatedCollectorRuns {
+  items: CollectorRunItem[];
+  total: number;
+  offset: number;
+  limit: number;
+}
+
+export interface CollectorJobHealth {
+  job_name: string;
+  expected_interval_seconds: number;
+  late: boolean;
+  late_by_seconds: number | null;
+  last_success_at: string | null;
+  last_run_status: string | null;
+  items_collected: number | null;
+}
+
+export interface CollectorSourceHealth {
+  source_id: string;
+  source_name: string;
+  base_url: string;
+  enabled: boolean;
+  last_success_at: string | null;
+  last_failure_at: string | null;
+  last_run_status: string | null;
+  jobs: CollectorJobHealth[];
+  late: boolean;
+  error_count_24h: number;
+  success_rate_24h: number;
+}
+
+export interface AuditOverview {
+  events_24h: number;
+  errors_24h: number;
+  late_collectors: number;
+  last_smartapi_collection_at: string | null;
+  success_rate_24h: number;
+  worker_failures_24h: number;
+  smartapi_status: string;
+  integration_errors_24h: number;
+}
+
+export interface SmartApiSource {
+  id: string;
+  tenant_id: string;
+  name: string;
+  enabled: boolean;
+  base_url: string;
+  scheme: string | null;
+  host: string | null;
+  port: number | null;
+  api_path: string | null;
+  auth_type: string | null;
+  token: string;
+  token_configured: boolean;
+  token_expires_at: string | null;
+  jobs_config: Record<string, unknown>;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface SmartApiTestConnectionResult {
+  status: string;
+  latency_ms: number | null;
+  http_status: number | null;
+  items_count: number | null;
+  error_message: string | null;
+  endpoints: Array<Record<string, unknown>>;
+}
+
+export interface SmartApiTestJobResult {
+  job_name: string;
+  status: string;
+  records_fetched: number;
+  records_written: number;
+  duration_ms: number | null;
+  error_message?: string | null;
+}
+
+export const auditApi = {
+  overview: () => fetchJson<AuditOverview>("/api/v1/audit/overview"),
+  events: (params?: {
+    severity?: string;
+    source?: string;
+    event_type?: string;
+    search?: string;
+    offset?: number;
+    limit?: number;
+  }) => {
+    const q = new URLSearchParams();
+    if (params?.severity) q.set("severity", params.severity);
+    if (params?.source) q.set("source", params.source);
+    if (params?.event_type) q.set("event_type", params.event_type);
+    if (params?.search) q.set("search", params.search);
+    if (params?.offset != null) q.set("offset", String(params.offset));
+    if (params?.limit != null) q.set("limit", String(params.limit));
+    const qs = q.toString();
+    return fetchJson<PaginatedAuditEvents>(`/api/v1/audit/events${qs ? `?${qs}` : ""}`);
+  },
+  timeline: (offset = 0, limit = 100) =>
+    fetchJson<PaginatedAuditEvents>(`/api/v1/audit/timeline?offset=${offset}&limit=${limit}`),
+  collectorRuns: (params?: {
+    source_id?: string;
+    job_name?: string;
+    status?: string;
+    is_late?: boolean;
+    offset?: number;
+    limit?: number;
+  }) => {
+    const q = new URLSearchParams();
+    if (params?.source_id) q.set("source_id", params.source_id);
+    if (params?.job_name) q.set("job_name", params.job_name);
+    if (params?.status) q.set("status", params.status);
+    if (params?.is_late != null) q.set("is_late", String(params.is_late));
+    if (params?.offset != null) q.set("offset", String(params.offset));
+    if (params?.limit != null) q.set("limit", String(params.limit));
+    const qs = q.toString();
+    return fetchJson<PaginatedCollectorRuns>(`/api/v1/audit/collector-runs${qs ? `?${qs}` : ""}`);
+  },
+  collectorHealth: () => fetchJson<CollectorSourceHealth[]>("/api/v1/audit/collector-health"),
+  backendErrors: (limit = 50) =>
+    fetchJson<AuditEventItem[]>(`/api/v1/audit/backend-errors?limit=${limit}`),
+  securityEvents: (limit = 50) =>
+    fetchJson<AuditEventItem[]>(`/api/v1/audit/security-events?limit=${limit}`),
+};
+
+export const smartapiIntegrationsApi = {
+  list: () => fetchJson<SmartApiSource[]>("/api/v1/integrations/smartapi"),
+  create: (body: {
+    name: string;
+    scheme?: string;
+    host: string;
+    port?: number | null;
+    api_path?: string;
+    token?: string;
+    enabled?: boolean;
+    jobs_config?: Record<string, unknown>;
+  }) =>
+    fetchJson<SmartApiSource>("/api/v1/integrations/smartapi", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  update: (
+    id: string,
+    body: Partial<{
+      name: string;
+      scheme: string;
+      host: string;
+      port: number | null;
+      api_path: string;
+      enabled: boolean;
+      jobs_config: Record<string, unknown>;
+    }>
+  ) =>
+    fetchJson<SmartApiSource>(`/api/v1/integrations/smartapi/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    }),
+  rotateToken: (id: string, token: string) =>
+    fetchJson<SmartApiSource>(`/api/v1/integrations/smartapi/${id}/rotate-token`, {
+      method: "POST",
+      body: JSON.stringify({ token }),
+    }),
+  testConnection: (id: string) =>
+    fetchJson<SmartApiTestConnectionResult>(
+      `/api/v1/integrations/smartapi/${id}/test-connection`,
+      { method: "POST" }
+    ),
+  testJob: (id: string, job_name: string) =>
+    fetchJson<SmartApiTestJobResult>(`/api/v1/integrations/smartapi/${id}/test-job`, {
+      method: "POST",
+      body: JSON.stringify({ job_name }),
+    }),
+};
+
 export const integrationsApi = {
   list: (type?: string) =>
     fetchJson<{ items: IntegrationEndpoint[]; total: number }>(

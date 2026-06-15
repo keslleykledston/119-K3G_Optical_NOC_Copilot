@@ -9,6 +9,7 @@
   "testOk": "Prueba enviada con éxito",
   "testFail": "Prueba fallida",
   "tabs": {
+    "smartapi": "Smart API DWDM",
     "telegram": "Telegram",
     "whatsapp": "WhatsApp",
     "email": "Correo",
@@ -34,5 +35,30 @@
     "code": "HTTP",
     "attempts": "Intentos",
     "empty": "Sin eventos registrados"
+  },
+  "smartapi": {
+    "description": "Configure uno o más colectores Smart API Padtec (host, puerto, token, intervalos).",
+    "newCollector": "Nuevo colector Smart API",
+    "collectors": "Colectores registrados",
+    "namePlaceholder": "Nombre (ej: DWDM Principal)",
+    "host": "Host / IP",
+    "port": "Puerto",
+    "apiPath": "Base path (/nms-api/v1)",
+    "tokenPlaceholder": "Token JWT (nunca se muestra tras guardar)",
+    "newToken": "Nuevo token",
+    "saveToken": "Guardar token",
+    "create": "Crear colector",
+    "save": "Guardar cambios",
+    "edit": "Editar",
+    "rotateToken": "Rotar token",
+    "testConnection": "Probar conexión",
+    "testJob": "Probar job",
+    "testResult": "Resultado de prueba de conexión",
+    "recentRuns": "Recolecciones recientes",
+    "job": "Job",
+    "status": "Estado",
+    "duration": "Duración",
+    "items": "Items",
+    "empty": "Sin colectores Smart API configurados"
   }
 }

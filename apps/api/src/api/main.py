@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from api import __version__
 from api.config import settings
 from api.routers import (
+    audit,
     ai,
     assistant,
     briefings,
@@ -31,6 +32,7 @@ from api.routers import (
     optical_inventory,
     rca,
     runbooks,
+    smartapi_integrations,
     spans,
     status,
     system,
@@ -73,6 +75,8 @@ app.include_router(status.router, prefix="/api/v1", tags=["status"])
 app.include_router(dashboard.router, prefix="/api/v1")
 app.include_router(alarms.router, prefix="/api/v1")
 app.include_router(collector.router, prefix="/api/v1")
+app.include_router(audit.router, prefix="/api/v1")
+app.include_router(smartapi_integrations.router, prefix="/api/v1")
 app.include_router(inventory.router, prefix="/api/v1")
 app.include_router(measures.router, prefix="/api/v1")
 app.include_router(topology.router, prefix="/api/v1")

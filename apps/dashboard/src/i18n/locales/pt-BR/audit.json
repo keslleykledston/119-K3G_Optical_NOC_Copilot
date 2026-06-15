@@ -1,0 +1,49 @@
+{
+  "title": "Auditoria Operacional",
+  "description": "Eventos do backend, collectors, workers, erros e integrações",
+  "refresh": "Atualizar",
+  "empty": "Nenhum evento registrado",
+  "tabs": {
+    "overview": "Visão Geral",
+    "timeline": "Timeline",
+    "collectors": "Collectors",
+    "workers": "Workers",
+    "errors": "Erros",
+    "security": "Segurança",
+    "integrations": "Integrações"
+  },
+  "overview": {
+    "events24h": "Eventos (24h)",
+    "errors24h": "Erros (24h)",
+    "lateCollectors": "Collectors atrasados",
+    "lastCollection": "Última coleta Smart API",
+    "successRate": "Taxa de sucesso (24h)",
+    "workerFailures": "Falhas de workers (24h)",
+    "smartapiStatus": "Status Smart API",
+    "integrationErrors": "Erros de integração (24h)"
+  },
+  "table": {
+    "time": "Data/Hora",
+    "severity": "Severidade",
+    "source": "Origem",
+    "event": "Evento",
+    "message": "Mensagem",
+    "actor": "Ator",
+    "details": "Detalhes",
+    "status": "Status",
+    "error": "Erro"
+  },
+  "collectors": {
+    "job": "Job",
+    "interval": "Intervalo",
+    "lastSuccess": "Último sucesso",
+    "late": "Atrasado",
+    "ok": "OK",
+    "onTime": "No prazo",
+    "items": "Itens",
+    "duration": "Duração",
+    "successRate": "Sucesso 24h",
+    "errors24h": "Erros 24h",
+    "recentRuns": "Execuções recentes"
+  }
+}

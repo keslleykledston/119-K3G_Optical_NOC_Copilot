@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 from collector.config import CollectorConfig
-from collector.runner import CollectorRunner
+from collector.runner import CollectorRunner, SourceCollectorRunner
 
 
 @pytest.fixture
@@ -22,10 +22,14 @@ async def test_collect_alarm_state_mock(mock_config, db_session):
     session, source_id = db_session
     logger = AsyncMock()
 
+    from db.models import SmartAPISource
+
     with patch("collector.runner.SessionLocal", return_value=session):
+        source = session.get(SmartAPISource, source_id)
         runner = CollectorRunner(mock_config, logger)
-        runner._source_id = source_id
-        fetched, written = await runner.collect_alarm_state(session)
+        runner._runners = [SourceCollectorRunner(mock_config, source, "", logger)]
+        runner._runners[0]._source_id = source_id
+        fetched, written = await runner._runners[0].collect_alarm_state(session)
         session.commit()
 
     assert fetched == 2

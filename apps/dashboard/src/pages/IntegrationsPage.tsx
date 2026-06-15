@@ -1,3 +1,4 @@
+import SmartApiIntegrationsSection from "@/components/integrations/SmartApiIntegrationsSection";
 import { Card } from "@/components/ui/card";
 import { integrationsApi, type IntegrationEndpoint } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -7,6 +8,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 const TABS = [
+  "smartapi",
   "telegram",
   "whatsapp",
   "email",
@@ -18,6 +20,10 @@ const TABS = [
 ] as const;
 
 type Tab = (typeof TABS)[number];
+
+function isExternalTab(tab: Tab): tab is Exclude<Tab, "smartapi"> {
+  return tab !== "smartapi";
+}
 
 const DEFAULT_EVENTS = [
   "p1_created",
@@ -55,13 +61,14 @@ function defaultConfig(type: Tab): Record<string, unknown> {
 export default function IntegrationsPage() {
   const { t } = useTranslation("integrations");
   const qc = useQueryClient();
-  const [tab, setTab] = useState<Tab>("telegram");
+  const [tab, setTab] = useState<Tab>("smartapi");
   const [name, setName] = useState("");
   const [configJson, setConfigJson] = useState(() => JSON.stringify(defaultConfig("telegram"), null, 2));
 
   const { data, isLoading, refetch } = useQuery({
     queryKey: ["integrations", tab],
     queryFn: () => integrationsApi.list(tab),
+    enabled: isExternalTab(tab),
   });
 
   const createMut = useMutation({
@@ -89,7 +96,9 @@ export default function IntegrationsPage() {
 
   const onTabChange = (next: Tab) => {
     setTab(next);
-    setConfigJson(JSON.stringify(defaultConfig(next), null, 2));
+    if (isExternalTab(next)) {
+      setConfigJson(JSON.stringify(defaultConfig(next), null, 2));
+    }
   };
 
   return (
@@ -130,6 +139,10 @@ export default function IntegrationsPage() {
         ))}
       </div>
 
+      {tab === "smartapi" ? (
+        <SmartApiIntegrationsSection />
+      ) : (
+        <>
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="border-noc-border bg-[#0d1117] p-4">
           <h2 className="mb-3 text-sm font-semibold text-white">{t("create.title")}</h2>
@@ -220,6 +233,8 @@ export default function IntegrationsPage() {
           {!events?.items?.length && <p className="text-sm text-gray-500">{t("events.empty")}</p>}
         </div>
       </Card>
+        </>
+      )}
     </div>
   );
 }

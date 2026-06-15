@@ -469,3 +469,32 @@ Dashboard: http://localhost:5173/learning
 - [ ] Confirmar estabilidade de conexão a partir da VM
 - [ ] Paginação `alarm/history`
 - [ ] Política de expiração do JWT
+
+## Phase 5.0.6 — Audit Center & Smart API Collectors
+
+- [x] Migration 036: audit_logs, collector_runs, smartapi_sources estendidos
+- [x] APIs `/api/v1/audit/*` e `/api/v1/integrations/smartapi/*`
+- [x] Collector multi-source DB-first com fallback `.env` e late detection
+- [x] Dashboard `/audit` (7 abas) e `/integrations` aba Smart API
+- [x] Tokens criptografados; resposta API `[REDACTED]`
+- [x] Testes unitários/API criados (requer `TEST_DATABASE_URL` para integração)
+
+**Cadastrar coletor:**
+```bash
+curl -X POST http://localhost:8000/api/v1/integrations/smartapi \
+  -H "Content-Type: application/json" -H "X-Tenant: default" \
+  -d '{"name":"DWDM INFORR","host":"108.165.140.144","port":8181,"api_path":"/nms-api/v1","token":"..."}'
+```
+
+**Testar conexão / job:**
+```bash
+curl -X POST http://localhost:8000/api/v1/integrations/smartapi/{id}/test-connection -H "X-Tenant: default"
+curl -X POST http://localhost:8000/api/v1/integrations/smartapi/{id}/test-job \
+  -H "Content-Type: application/json" -d '{"job_name":"alarm_state"}'
+```
+
+**Auditoria:**
+```bash
+curl http://localhost:8000/api/v1/audit/overview -H "X-Tenant: default"
+curl http://localhost:8000/api/v1/audit/collector-health -H "X-Tenant: default"
+```

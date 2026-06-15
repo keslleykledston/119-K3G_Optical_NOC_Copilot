@@ -30,6 +30,13 @@
 - Alternativa futura: `SMARTAPI_USERNAME`, `SMARTAPI_PASSWORD` via `/admin/login`
 - LLM: `LLM_BASE_URL`, `LLM_API_KEY` (opcional)
 
+## Smart API Collector Tokens (Phase 5.0.6)
+
+- Tokens JWT/API-key armazenados em `smartapi_sources.token_enc` via Fernet (`INTEGRATION_ENCRYPTION_KEY`)
+- Respostas API sempre retornam `token: [REDACTED]`; campo `token_configured` indica presença
+- Rotação via `POST /api/v1/integrations/smartapi/{id}/rotate-token` — audita `smartapi_token_updated` sem logar valor
+- Logs sanitizados: `Authorization`, `token`, `jwt`, `api_key` (`db/sanitize.py`, structlog em `api/main.py`)
+
 ## Auditoria
 
 Toda ação sensível gera registro em `audit_logs`:
@@ -39,6 +46,8 @@ Toda ação sensível gera registro em `audit_logs`:
 - Criação/fechamento de incidente
 - Consulta LLM com contexto de incidente
 - Alteração de configuração
+- Coletor: `collector_run_started/completed/failed/late`, `smartapi_auth_failed`, `smartapi_connection_failed`
+- Integrações Smart API: `collector_config_updated`, `smartapi_endpoint_updated`, `smartapi_token_updated`, `collector_manual_test_*`
 
 Campos: `timestamp`, `user_id`, `action`, `resource`, `details` (sanitizado), `ip`, `success`.
 

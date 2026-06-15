@@ -27,9 +27,18 @@ class SmartAPISource(Base, TimestampMixin):
     __tablename__ = "smartapi_sources"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    tenant_id: Mapped[str] = mapped_column(String(128), nullable=False, default=DEFAULT_TENANT_ID)
     name: Mapped[str] = mapped_column(String(128), nullable=False, unique=True)
     base_url: Mapped[str] = mapped_column(String(512), nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    token_enc: Mapped[str | None] = mapped_column(Text)
+    scheme: Mapped[str | None] = mapped_column(String(16), default="http")
+    host: Mapped[str | None] = mapped_column(String(256))
+    port: Mapped[int | None] = mapped_column(Integer)
+    api_path: Mapped[str | None] = mapped_column(String(256), default="/nms-api/v1")
+    auth_type: Mapped[str | None] = mapped_column(String(32), default="jwt_header")
+    token_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    jobs_config: Mapped[dict | None] = mapped_column(JSONB)
 
 
 class AlarmState(Base, TimestampMixin):
@@ -203,6 +212,12 @@ class CollectorRun(Base):
     status: Mapped[str] = mapped_column(String(32), nullable=False)
     records_fetched: Mapped[int] = mapped_column(Integer, default=0)
     records_written: Mapped[int] = mapped_column(Integer, default=0)
+    items_collected: Mapped[int | None] = mapped_column(Integer)
+    duration_ms: Mapped[int | None] = mapped_column(Integer)
+    expected_interval_seconds: Mapped[int | None] = mapped_column(Integer)
+    late_by_seconds: Mapped[int | None] = mapped_column(Integer)
+    is_late: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    details_json: Mapped[dict | None] = mapped_column(JSONB)
     error_message: Mapped[str | None] = mapped_column(Text)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -220,8 +235,12 @@ class AuditLog(Base):
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    tenant_id: Mapped[str] = mapped_column(String(128), nullable=False, default=DEFAULT_TENANT_ID)
     actor: Mapped[str] = mapped_column(String(128), nullable=False, default="system")
     action: Mapped[str] = mapped_column(String(128), nullable=False)
+    severity: Mapped[str] = mapped_column(String(16), nullable=False, default="INFO")
+    source: Mapped[str] = mapped_column(String(64), nullable=False, default="api")
+    message: Mapped[str | None] = mapped_column(Text)
     resource: Mapped[str] = mapped_column(String(256), nullable=False)
     details: Mapped[dict | None] = mapped_column(JSONB)
     success: Mapped[bool] = mapped_column(Boolean, default=True)

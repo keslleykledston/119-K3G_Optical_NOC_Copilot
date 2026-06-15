@@ -1,0 +1,49 @@
+{
+  "title": "Operational Audit",
+  "description": "Backend events, collectors, workers, errors and integrations",
+  "refresh": "Refresh",
+  "empty": "No events recorded",
+  "tabs": {
+    "overview": "Overview",
+    "timeline": "Timeline",
+    "collectors": "Collectors",
+    "workers": "Workers",
+    "errors": "Errors",
+    "security": "Security",
+    "integrations": "Integrations"
+  },
+  "overview": {
+    "events24h": "Events (24h)",
+    "errors24h": "Errors (24h)",
+    "lateCollectors": "Late collectors",
+    "lastCollection": "Last Smart API collection",
+    "successRate": "Success rate (24h)",
+    "workerFailures": "Worker failures (24h)",
+    "smartapiStatus": "Smart API status",
+    "integrationErrors": "Integration errors (24h)"
+  },
+  "table": {
+    "time": "Time",
+    "severity": "Severity",
+    "source": "Source",
+    "event": "Event",
+    "message": "Message",
+    "actor": "Actor",
+    "details": "Details",
+    "status": "Status",
+    "error": "Error"
+  },
+  "collectors": {
+    "job": "Job",
+    "interval": "Interval",
+    "lastSuccess": "Last success",
+    "late": "Late",
+    "ok": "OK",
+    "onTime": "On time",
+    "items": "Items",
+    "duration": "Duration",
+    "successRate": "Success 24h",
+    "errors24h": "Errors 24h",
+    "recentRuns": "Recent runs"
+  }
+}
