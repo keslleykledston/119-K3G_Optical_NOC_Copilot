@@ -14,7 +14,9 @@
 
 | Endpoint | Status | Notas |
 |----------|--------|-------|
-| `GET /alarm/state` | ✅ 200 | Lista de alarmes ativos |
+| `GET /alarm/state` | ✅ 200 | Lista de alarmes ativos — **página padrão truncada (~10 MINOR/WARNING)** |
+| `GET /alarm/state?alarmSeverity=CRITICAL` | ✅ 200 | Retorna CRITICAL omitidos na página padrão |
+| `GET /alarm/state?locationSite=<site>` | ✅ 200 | Filtro por site Smart API |
 | `GET /alarm/history` | ✅ 200 | Histórico (retorna ~10 por padrão) |
 | `GET /alarm/summary` | ✅ 200 | `{TOTAL, CRITICAL, MAJOR, MINOR, WARNING, UNKNOWN, CLEARED}` |
 | `GET /alarm/count` | ✅ 200 | `{total: N}` |
@@ -59,7 +61,7 @@ SMARTAPI_MOCK=false
 
 ## Pendências
 
-- [ ] Paginação explícita em `alarm/history` (parâmetros `limit`/`offset`?)
-- [ ] Filtros por site na API upstream
+- [x] Paginação: usar merge por `alarmSeverity` + comparar com `/alarm/summary` TOTAL
+- [ ] Filtros por site na API upstream (parcial — `locationSite` funciona)
 - [ ] Expiração/renovação do JWT
 - [ ] Mapeamento completo `measureGroup` → RX_POWER, FEC, BER

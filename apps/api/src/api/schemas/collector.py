@@ -20,3 +20,26 @@ class CollectorRunResponse(BaseModel):
 class CollectorStatusResponse(BaseModel):
     runs: list[CollectorRunResponse]
     jobs: dict[str, CollectorRunResponse | None]
+
+
+class CollectorSmartApiStatusResponse(BaseModel):
+    job_name: str
+    smartapi_mock: bool
+    smartapi_url: str
+    is_running: bool
+    last_run: CollectorRunResponse | None = None
+    last_summary_run: CollectorRunResponse | None = None
+    duration_ms: int | None = None
+    summary_total: int | None = None
+    count_total: int | None = None
+    mismatch_warning: bool = False
+    mismatch_message: str | None = None
+
+
+class CollectorTriggerResponse(BaseModel):
+    run: CollectorRunResponse
+    duration_ms: int | None = None
+    summary_total: int | None = None
+    count_total: int | None = None
+    mismatch_warning: bool = False
+    mismatch_message: str | None = None

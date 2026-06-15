@@ -4,6 +4,8 @@ import {
   NocNotificationProvider,
   NocSoundToggle,
 } from "@/components/noc/NocNotificationProvider";
+import { LayoutNavBadge } from "@/components/LayoutNavBadge";
+import { useOverview } from "@/hooks/useNocQueries";
 import { cn } from "@/lib/utils";
 import {
   Activity,
@@ -79,6 +81,9 @@ const navItems = [
 
 export default function Layout() {
   const { t } = useTranslation("common");
+  const overview = useOverview();
+  const criticalCount = overview.data?.critical ?? 0;
+  const totalAlarms = overview.data?.total_active ?? 0;
 
   return (
     <div className="flex min-h-screen bg-noc-bg">
@@ -114,7 +119,11 @@ export default function Layout() {
               }
             >
               <item.icon className="h-4 w-4 shrink-0" />
-              {t(`nav.${item.key}`)}
+              <span className="flex-1 truncate">{t(`nav.${item.key}`)}</span>
+              {item.key === "dashboard" && (
+                <LayoutNavBadge count={criticalCount} variant="critical" />
+              )}
+              {item.key === "alarms" && <LayoutNavBadge count={totalAlarms} />}
             </NavLink>
           ))}
         </nav>

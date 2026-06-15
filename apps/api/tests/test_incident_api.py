@@ -177,3 +177,34 @@ def test_add_note(incident_client):
     )
     assert r.status_code == 201
     assert r.json()["note"] == "Investigação iniciada"
+
+
+def test_open_incident_for_alarm_creates(incident_client):
+    client, alarm_id = incident_client
+    r = client.post(f"/api/v1/alarms/{alarm_id}/open-incident")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["created"] is True
+    assert body["incident_id"]
+
+    detail = client.get(f"/api/v1/incidents/{body['incident_id']}").json()
+    assert detail["alarm_count"] == 1
+    assert detail["site_code"] == "SITE-X"
+
+
+def test_open_incident_for_alarm_reuses_linked(incident_client):
+    client, alarm_id = incident_client
+    created = client.post(
+        "/api/v1/incidents",
+        json={"title": "Existing incident"},
+    ).json()
+    client.post(
+        f"/api/v1/incidents/{created['id']}/link-alarm",
+        json={"alarm_id": str(alarm_id)},
+    )
+
+    r = client.post(f"/api/v1/alarms/{alarm_id}/open-incident")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["created"] is False
+    assert body["incident_id"] == created["id"]

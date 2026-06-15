@@ -107,7 +107,7 @@ class NotificationRepository:
     def _needs_feedback(self, incident: Incident, reminder: IncidentReminder | None) -> bool:
         if incident.priority not in HIGH_INCIDENT_PRIORITIES:
             return False
-        if incident.status in REMINDER_BLOCK_STATUSES:
+        if incident.status in ("RESOLVED", "CLOSED"):
             return False
         if reminder and reminder.feedback_at:
             return False
@@ -116,6 +116,16 @@ class NotificationRepository:
         if self._is_reminder_muted(reminder):
             return False
         return True
+
+    def acknowledgment_fields(self, incident: Incident) -> dict:
+        reminder = self.db.scalar(
+            select(IncidentReminder).where(IncidentReminder.incident_id == incident.id)
+        )
+        acknowledged_at = reminder.acknowledged_at if reminder else None
+        return {
+            "acknowledged_at": acknowledged_at,
+            "needs_acknowledgment": self._needs_feedback(incident, reminder),
+        }
 
     def _event_exists(self, *, resource_type: str, resource_id: UUID, event_type: str) -> bool:
         return (
@@ -368,10 +378,11 @@ class NotificationRepository:
 
         now = self._now()
 
-        if incident.status in ("NEW", "CORRELATED"):
+        if incident.status in ("NEW", "CORRELATED", "IDENTIFIED"):
             IncidentRepository(self.db).update(
                 tenant_id, incident_id, status="INVESTIGATING", actor=actor
             )
+            self.db.refresh(incident)
 
         reminder = self._get_or_create_reminder(incident_id)
         reminder.acknowledged_at = now
@@ -397,7 +408,7 @@ class NotificationRepository:
         self.db.commit()
         return {
             "incident_id": str(incident_id),
-            "status": "INVESTIGATING",
+            "status": incident.status,
             "acknowledged_at": now.isoformat(),
         }
 

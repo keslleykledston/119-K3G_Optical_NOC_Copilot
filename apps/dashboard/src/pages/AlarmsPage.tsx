@@ -31,12 +31,13 @@ export default function AlarmsPage() {
     site: site || undefined,
     device: device || undefined,
     alarm_type: alarmType || undefined,
-    status: status || undefined,
+    status: status || "ACTIVE",
     search: debouncedSearch || undefined,
     sort_by: sortBy,
     sort_dir: sortDir,
     offset: page * PAGE_SIZE,
     limit: PAGE_SIZE,
+    include_optical_only: true,
   });
 
   const totalPages = Math.ceil((query.data?.total ?? 0) / PAGE_SIZE);

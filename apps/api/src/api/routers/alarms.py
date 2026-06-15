@@ -1,9 +1,10 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.orm import Session
 
 from api.deps import get_db
+from api.tenant import get_tenant_id
 from api.schemas.alarms import (
     AlarmDetailResponse,
     AlarmInventoryContext,
@@ -13,10 +14,16 @@ from api.schemas.alarms import (
 )
 from db.alarm_dedup import deduplicate_active_alarms
 from db.optical_alarm_visibility import filter_noc_visible_alarms
+from api.schemas.incidents import AlarmIncidentOpenResponse
 from db.repositories.alarms import AlarmRepository
+from db.repositories.incidents import IncidentRepository
 from db.repositories.optical_inventory import OpticalInventoryRepository
 
 router = APIRouter(prefix="/alarms", tags=["alarms"])
+
+
+def _actor(request: Request) -> str:
+    return request.headers.get("X-Actor", "api")
 
 
 @router.get("/active", response_model=PaginatedAlarms)
@@ -87,6 +94,23 @@ def list_active_alarms(
 def get_alarm_summary(db: Session = Depends(get_db)):
     repo = AlarmRepository(db)
     return AlarmSummaryResponse.from_db_summary(repo.get_summary())
+
+
+@router.post("/{alarm_id}/open-incident", response_model=AlarmIncidentOpenResponse)
+def open_incident_for_alarm(
+    alarm_id: UUID,
+    request: Request,
+    tenant_id: str = Depends(get_tenant_id),
+    db: Session = Depends(get_db),
+):
+    repo = IncidentRepository(db)
+    try:
+        incident, created = repo.open_incident_for_alarm(
+            tenant_id, alarm_id, actor=_actor(request)
+        )
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return AlarmIncidentOpenResponse(incident_id=incident.id, created=created)
 
 
 @router.get("/{alarm_id}", response_model=AlarmDetailResponse)

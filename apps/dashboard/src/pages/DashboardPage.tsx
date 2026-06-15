@@ -1,6 +1,7 @@
 import { CriticalAlarmsList } from "@/components/noc/CriticalAlarmsList";
 import { HealthPanel } from "@/components/noc/HealthPanel";
 import { RefreshIndicator } from "@/components/noc/RefreshIndicator";
+import { SmartApiCollectionPanel } from "@/components/noc/SmartApiCollectionPanel";
 import { StatCard } from "@/components/noc/StatCard";
 import { useAlarms, useHealth, useOpticalHealth, useOverview } from "@/hooks/useNocQueries";
 import { dateFnsLocale } from "@/lib/dateLocale";
@@ -53,6 +54,8 @@ export default function DashboardPage() {
           {t("errorLoad")}
         </div>
       )}
+
+      <SmartApiCollectionPanel />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 xl:grid-cols-8">
         <StatCard

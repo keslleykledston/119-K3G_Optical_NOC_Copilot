@@ -4,10 +4,13 @@ from uuid import UUID
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
+from db.dwdm_aliases import normalize_site_code
+from db.inventory_mapping import resolve_site_code
 from db.models import AlarmState
 from db.models_incidents import Incident, IncidentAlarmLink, IncidentNote, IncidentTimeline
 from db.repositories.audit import AuditRepository
 from db.repositories.operations import OperationsRepository
+from db.repositories.optical_inventory import OpticalInventoryRepository
 from db.repositories.topology import TopologyRepository
 
 VALID_STATUSES = frozenset(
@@ -19,7 +22,7 @@ ALLOWED_TRANSITIONS: dict[str, set[str]] = {
     "NEW": {"CORRELATED", "INVESTIGATING", "CLOSED"},
     "CORRELATED": {"INVESTIGATING", "CLOSED"},
     "INVESTIGATING": {"IDENTIFIED", "RESOLVED", "CLOSED"},
-    "IDENTIFIED": {"RESOLVED", "CLOSED"},
+    "IDENTIFIED": {"RESOLVED", "CLOSED", "INVESTIGATING"},
     "RESOLVED": {"CLOSED", "INVESTIGATING"},
     "CLOSED": {"INVESTIGATING"},
 }
@@ -189,6 +192,9 @@ class IncidentRepository:
         )
 
         ops = OperationsRepository(self.db)
+        from db.repositories.notifications import NotificationRepository
+
+        notif = NotificationRepository(self.db)
         items = []
         for inc in incidents:
             item = {
@@ -209,6 +215,7 @@ class IncidentRepository:
                 "alarm_count": self._alarm_count(inc.id),
             }
             item.update(ops.enrich_list_item(tenant_id, inc.id))
+            item.update(notif.acknowledgment_fields(inc))
             items.append(item)
         return items, total
 
@@ -238,9 +245,9 @@ class IncidentRepository:
                     "dependencies": site_detail["dependencies"],
                     "boards": [
                         {
-                            "board_id": b.board_id,
-                            "role": b.role,
-                            "board_model": b.board_model,
+                            "board_id": b.get("board_id") if isinstance(b, dict) else b.board_id,
+                            "role": b.get("role") if isinstance(b, dict) else b.role,
+                            "board_model": b.get("board_model") if isinstance(b, dict) else b.board_model,
                         }
                         for b in site_detail["boards"]
                     ],
@@ -248,6 +255,9 @@ class IncidentRepository:
                 }
 
         operations = OperationsRepository(self.db)._incident_ops_dict(incident)
+        from db.repositories.notifications import NotificationRepository
+
+        acknowledgment = NotificationRepository(self.db).acknowledgment_fields(incident)
 
         return {
             "incident": incident,
@@ -257,6 +267,7 @@ class IncidentRepository:
             "notes": notes,
             "topology_context": topology_context,
             "operations": operations,
+            "acknowledgment": acknowledgment,
         }
 
     def _compute_potential_impact(self, site_detail: dict) -> dict:
@@ -542,3 +553,71 @@ class IncidentRepository:
         )
         self.db.commit()
         return True
+
+    def _severity_to_priority(self, severity: str) -> str:
+        return {"CRITICAL": "P1", "MAJOR": "P2", "MINOR": "P3", "WARNING": "P4"}.get(
+            severity.upper(), "P3"
+        )
+
+    def find_incidents_for_alarm(self, tenant_id: str, alarm_id: UUID) -> list[Incident]:
+        links = self.db.scalars(
+            select(IncidentAlarmLink).where(IncidentAlarmLink.alarm_id == alarm_id)
+        ).all()
+        if not links:
+            return []
+        inc_ids = [link.incident_id for link in links]
+        return list(
+            self.db.scalars(
+                select(Incident)
+                .where(Incident.id.in_(inc_ids), Incident.tenant_id == tenant_id)
+                .order_by(Incident.opened_at.desc())
+            ).all()
+        )
+
+    def open_incident_for_alarm(
+        self,
+        tenant_id: str,
+        alarm_id: UUID,
+        *,
+        actor: str = "api",
+    ) -> tuple[Incident, bool]:
+        """Return linked open incident or create one from the alarm."""
+        existing = self.find_incidents_for_alarm(tenant_id, alarm_id)
+        open_incidents = [inc for inc in existing if inc.status != "CLOSED"]
+        if open_incidents:
+            return open_incidents[0], False
+
+        alarm = self.db.scalar(select(AlarmState).where(AlarmState.id == alarm_id))
+        if not alarm:
+            raise LookupError("Alarm not found")
+
+        priority = (
+            alarm.priority
+            if alarm.priority in VALID_PRIORITIES
+            else self._severity_to_priority(alarm.severity)
+        )
+        title = f"{alarm.alarm_name} — {alarm.device_name}"
+        if len(title) < 3:
+            title = f"Alarme {alarm.external_id}"
+        inv = OpticalInventoryRepository(self.db)
+        sites = inv._load_sites()
+        site_code = (
+            resolve_site_code(alarm.site_name, sites)
+            or normalize_site_code(alarm.site_name)
+            or (alarm.site_name[:16] if alarm.site_name else None)
+        )
+        summary = (
+            f"Alarme {alarm.severity} ({alarm.alarm_type}) em {alarm.device_name}"
+            f" — site {site_code or alarm.site_name}"
+        )
+
+        incident = self.create(
+            tenant_id=tenant_id,
+            title=title[:256],
+            priority=priority,
+            site_code=site_code,
+            summary=summary,
+            actor=actor,
+        )
+        self.link_alarm(tenant_id, incident.id, alarm_id, actor=actor)
+        return incident, True

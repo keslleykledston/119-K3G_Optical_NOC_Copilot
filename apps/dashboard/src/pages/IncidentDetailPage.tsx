@@ -23,8 +23,8 @@ import { cn } from "@/lib/utils";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ArrowLeft, Bot, Link2, MapPin, MessageSquare, Unlink, VolumeX, UserCheck } from "lucide-react";
-import { FormEvent, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 const STATUS_OPTIONS = [
@@ -114,6 +114,7 @@ function IncidentCreateForm() {
 function IncidentDetailView({ id }: { id: string }) {
   const { t, i18n } = useTranslation(["incidents", "common"]);
   const locale = dateFnsLocale(i18n.language);
+  const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const incident = useIncident(id);
   const update = useUpdateIncident(id);
@@ -128,6 +129,8 @@ function IncidentDetailView({ id }: { id: string }) {
   const [muteReason, setMuteReason] = useState("");
   const [showMute, setShowMute] = useState(false);
   const [analystId, setAnalystId] = useState("noc-analyst");
+  const notesSectionRef = useRef<HTMLDivElement>(null);
+  const commentInputId = `incident-comment-${id}`;
 
   const addNote = useMutation({
     mutationFn: (text: string) => api.addIncidentNote(id, text),
@@ -159,10 +162,18 @@ function IncidentDetailView({ id }: { id: string }) {
 
   const data = incident.data;
 
-  const needsFeedback =
-    data &&
-    ["P1", "P2"].includes(data.priority) &&
-    !["INVESTIGATING", "RESOLVED", "CLOSED"].includes(data.status);
+  useEffect(() => {
+    if (searchParams.get("focus") !== "comment" || incident.isLoading || !data) {
+      return;
+    }
+    notesSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const timer = window.setTimeout(() => {
+      document.getElementById(commentInputId)?.focus();
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [searchParams, incident.isLoading, data, commentInputId]);
+
+  const needsFeedback = Boolean(data?.needs_acknowledgment);
 
   if (incident.isLoading) {
     return (
@@ -171,6 +182,10 @@ function IncidentDetailView({ id }: { id: string }) {
         <Skeleton className="h-40 w-full" />
       </div>
     );
+  }
+
+  if (incident.isError) {
+    return <p className="text-red-400">{t("incidents:loadError")}</p>;
   }
 
   if (!data) {
@@ -304,7 +319,7 @@ function IncidentDetailView({ id }: { id: string }) {
                   onClick={() => acknowledge.mutate(id)}
                   className="flex items-center gap-1 rounded border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-300 hover:bg-emerald-500/20 disabled:opacity-50"
                 >
-                  <UserCheck className="h-3.5 w-3.5" /> {t("common:actions.assign")}
+                  <UserCheck className="h-3.5 w-3.5" /> {t("common:actions.acknowledge")}
                 </button>
                 <button
                   type="button"
@@ -514,12 +529,14 @@ function IncidentDetailView({ id }: { id: string }) {
           </ul>
         </Card>
 
+        <div ref={notesSectionRef}>
         <Card className="border-noc-border bg-[#0d1117] p-5">
           <h3 className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-white">
             <MessageSquare className="h-4 w-4" /> {t("incidents:notes")}
           </h3>
           <div className="mb-3 flex gap-2">
             <Input
+              id={commentInputId}
               placeholder={t("incidents:notePlaceholder")}
               value={note}
               onChange={(e) => setNote(e.target.value)}
@@ -547,6 +564,7 @@ function IncidentDetailView({ id }: { id: string }) {
             )}
           </ul>
         </Card>
+        </div>
       </div>
 
       <Card className="border-noc-border bg-[#0d1117] p-5">

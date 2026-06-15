@@ -114,6 +114,14 @@ class CollectorRunner:
     async def collect_alarm_state(self, db) -> tuple[int, int]:
         source_id = self._get_source_id(db)
         raw_alarms = await self.client.get_alarm_state(normalized=False)
+        expected = await self.client.get_expected_alarm_total()
+        fetched_count = len(raw_alarms)
+        if expected is not None and expected != fetched_count:
+            self.logger.warning(
+                "alarm_fetch_count_mismatch",
+                expected=expected,
+                fetched=fetched_count,
+            )
         normalized = [
             normalize_alarm_state(a, str(source_id))
             for a in raw_alarms
@@ -123,7 +131,7 @@ class CollectorRunner:
         fetched, written = repo.upsert_active_alarms(
             source_id, normalized, tenant_id=self.config.collector_tenant_id
         )
-        return len(raw_alarms), written
+        return fetched_count, written
 
     async def collect_alarm_count(self, db) -> tuple[int, int]:
         self._count_cache = await self.client.get_alarm_count()

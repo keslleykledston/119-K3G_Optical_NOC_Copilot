@@ -49,7 +49,8 @@
   },
   "criticalAlarms": {
     "title": "Critical / Major Alarms — Now",
-    "empty": "No active critical or major alarms"
+    "empty": "No active critical or major alarms",
+    "openIncident": "Open incident and comment"
   },
   "healthPanel": {
     "title": "Platform Health",
@@ -57,5 +58,21 @@
   },
   "metricsChart": {
     "noData": "No data in period"
+  },
+  "smartApiCollection": {
+    "title": "Last Smart API collection",
+    "subtitle": "Real-time confirmation of Padtec Smart API polling (alarm/state)",
+    "forceRefresh": "Force collection now",
+    "lastAt": "Last run",
+    "recordsFetched": "Records fetched",
+    "recordsWritten": "Records written",
+    "duration": "Duration",
+    "durationMs": "{{ms}} ms",
+    "smartApiUrl": "Smart API endpoint",
+    "summaryTotal": "Reported total (summary/count)",
+    "mockMode": "Mock mode — not querying live API",
+    "errorLoad": "Failed to load Smart API collection status.",
+    "triggerError": "Failed to trigger manual collection. Check API/collector logs.",
+    "triggerSuccess": "Manual collection finished. Data refreshed."
   }
 }

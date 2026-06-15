@@ -44,6 +44,8 @@ class IncidentListItem(BaseModel):
     response_minutes: float | None = None
     resolution_minutes: float | None = None
     unassigned: bool = True
+    acknowledged_at: datetime | None = None
+    needs_acknowledgment: bool = False
 
 
 class IncidentAlarmBrief(BaseModel):
@@ -141,6 +143,8 @@ class IncidentDetailResponse(BaseModel):
     response_minutes: float | None = None
     resolution_minutes: float | None = None
     unassigned: bool = True
+    acknowledged_at: datetime | None = None
+    needs_acknowledgment: bool = False
 
 
 class PaginatedIncidents(BaseModel):
@@ -148,3 +152,8 @@ class PaginatedIncidents(BaseModel):
     total: int
     offset: int
     limit: int
+
+
+class AlarmIncidentOpenResponse(BaseModel):
+    incident_id: UUID
+    created: bool

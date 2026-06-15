@@ -47,6 +47,7 @@ def _incident_to_detail(detail: dict, db: Session | None = None) -> IncidentDeta
         )
 
     ops = detail.get("operations") or {}
+    ack = detail.get("acknowledgment") or {}
 
     alarms: list[IncidentAlarmBrief] = []
     dwdm_narrative = None
@@ -99,6 +100,8 @@ def _incident_to_detail(detail: dict, db: Session | None = None) -> IncidentDeta
         response_minutes=ops.get("response_minutes"),
         resolution_minutes=ops.get("resolution_minutes"),
         unassigned=ops.get("unassigned", True),
+        acknowledged_at=ack.get("acknowledged_at"),
+        needs_acknowledgment=ack.get("needs_acknowledgment", False),
     )
 
 

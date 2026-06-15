@@ -61,6 +61,40 @@ export interface DashboardHealth {
   checked_at: string;
 }
 
+export interface CollectorRun {
+  id: string;
+  job_name: string;
+  status: string;
+  records_fetched: number;
+  records_written: number;
+  error_message: string | null;
+  started_at: string;
+  finished_at: string | null;
+}
+
+export interface CollectorSmartApiStatus {
+  job_name: string;
+  smartapi_mock: boolean;
+  smartapi_url: string;
+  is_running: boolean;
+  last_run: CollectorRun | null;
+  last_summary_run: CollectorRun | null;
+  duration_ms: number | null;
+  summary_total: number | null;
+  count_total: number | null;
+  mismatch_warning: boolean;
+  mismatch_message: string | null;
+}
+
+export interface CollectorTriggerResult {
+  run: CollectorRun;
+  duration_ms: number | null;
+  summary_total: number | null;
+  count_total: number | null;
+  mismatch_warning: boolean;
+  mismatch_message: string | null;
+}
+
 export interface Alarm {
   id: string;
   source_id: string;
@@ -82,6 +116,7 @@ export interface Alarm {
   friendly_impact?: string | null;
   friendly_action?: string | null;
   operational_name?: string | null;
+  friendly_alarm_line?: string | null;
 }
 
 export interface PaginatedAlarms {
@@ -332,6 +367,8 @@ export interface IncidentListItem {
   response_minutes?: number | null;
   resolution_minutes?: number | null;
   unassigned?: boolean;
+  acknowledged_at?: string | null;
+  needs_acknowledgment?: boolean;
 }
 
 export interface PaginatedIncidents {
@@ -417,6 +454,8 @@ export interface IncidentDetail {
   response_minutes?: number | null;
   resolution_minutes?: number | null;
   unassigned?: boolean;
+  acknowledged_at?: string | null;
+  needs_acknowledgment?: boolean;
 }
 
 export interface IncidentFilters {
@@ -750,6 +789,15 @@ export interface SiteInventory {
 export const api = {
   overview: () => fetchJson<DashboardOverview>("/api/v1/dashboard/overview"),
   health: () => fetchJson<DashboardHealth>("/api/v1/dashboard/health"),
+  collectorSmartApiStatus: (includeLiveProbe = false) =>
+    fetchJson<CollectorSmartApiStatus>(
+      `/api/v1/collector/smartapi-status?include_live_probe=${includeLiveProbe ? "true" : "false"}`,
+    ),
+  triggerCollector: (jobName = "alarm_state") =>
+    fetchJson<CollectorTriggerResult>(
+      `/api/v1/collector/trigger?job_name=${encodeURIComponent(jobName)}`,
+      { method: "POST" },
+    ),
   alarms: (filters: AlarmFilters = {}) => {
     const params = new URLSearchParams();
     Object.entries(filters).forEach(([k, v]) => {
@@ -809,6 +857,11 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ alarm_id: alarmId }),
     }),
+  openIncidentForAlarm: (alarmId: string) =>
+    fetchJson<{ incident_id: string; created: boolean }>(
+      `/api/v1/alarms/${alarmId}/open-incident`,
+      { method: "POST" }
+    ),
   correlations: (filters: CorrelationFilters = {}) => {
     const params = new URLSearchParams();
     Object.entries(filters).forEach(([k, v]) => {

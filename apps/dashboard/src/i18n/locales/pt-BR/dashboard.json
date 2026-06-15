@@ -49,7 +49,8 @@
   },
   "criticalAlarms": {
     "title": "Alarmes Críticos / Major — Agora",
-    "empty": "Nenhum alarme crítico ou major ativo"
+    "empty": "Nenhum alarme crítico ou major ativo",
+    "openIncident": "Abrir incidente e comentar"
   },
   "healthPanel": {
     "title": "Saúde da Plataforma",
@@ -57,5 +58,21 @@
   },
   "metricsChart": {
     "noData": "Sem dados no período"
+  },
+  "smartApiCollection": {
+    "title": "Última coleta Smart API",
+    "subtitle": "Confirmação em tempo real da consulta à Padtec Smart API (alarm/state)",
+    "forceRefresh": "Forçar coleta agora",
+    "lastAt": "Última execução",
+    "recordsFetched": "Registros obtidos",
+    "recordsWritten": "Registros gravados",
+    "duration": "Duração",
+    "durationMs": "{{ms}} ms",
+    "smartApiUrl": "Endpoint Smart API",
+    "summaryTotal": "Total reportado (summary/count)",
+    "mockMode": "Modo mock — não consulta API real",
+    "errorLoad": "Falha ao carregar status da coleta Smart API.",
+    "triggerError": "Falha ao disparar coleta manual. Verifique logs do coletor/API.",
+    "triggerSuccess": "Coleta manual concluída. Dados atualizados."
   }
 }

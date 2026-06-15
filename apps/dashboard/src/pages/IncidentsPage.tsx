@@ -1,12 +1,12 @@
 import { RefreshIndicator } from "@/components/noc/RefreshIndicator";
 import { Input, Select } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useIncidents, usePendingNotifications } from "@/hooks/useNocQueries";
+import { useIncidents } from "@/hooks/useNocQueries";
 import { dateFnsLocale } from "@/lib/dateLocale";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { Link } from "react-router-dom";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 const PAGE_SIZE = 25;
@@ -53,12 +53,6 @@ export default function IncidentsPage() {
     offset: page * PAGE_SIZE,
     limit: PAGE_SIZE,
   });
-
-  const pending = usePendingNotifications();
-  const noFeedbackIds = useMemo(
-    () => new Set((pending.data?.no_feedback_incidents ?? []).map((i) => i.id)),
-    [pending.data]
-  );
 
   const totalPages = Math.ceil((query.data?.total ?? 0) / PAGE_SIZE);
 
@@ -152,7 +146,26 @@ export default function IncidentsPage() {
                     </span>
                   </td>
                   <td className={cn("px-4 py-3 font-medium", STATUS_COLORS[inc.status])}>
-                    {t(`common:status.${inc.status}`)}
+                    <span className="inline-flex items-center gap-2">
+                      {inc.needs_acknowledgment ? (
+                        <span
+                          className="text-base leading-none"
+                          title={t("incidents:ackPending")}
+                          aria-label={t("incidents:ackPending")}
+                        >
+                          ⚠️
+                        </span>
+                      ) : inc.acknowledged_at && ["P1", "P2"].includes(inc.priority) ? (
+                        <span
+                          className="rounded border border-emerald-500/40 bg-emerald-500/20 px-1 text-[10px] font-bold leading-4 text-emerald-400"
+                          title={t("incidents:acknowledged")}
+                          aria-label={t("incidents:acknowledged")}
+                        >
+                          R
+                        </span>
+                      ) : null}
+                      {t(`common:status.${inc.status}`)}
+                    </span>
                   </td>
                   <td className="px-4 py-3 font-mono text-gray-300">
                     {inc.site_code || t("common:empty")}
@@ -183,9 +196,13 @@ export default function IncidentsPage() {
                     </span>
                   </td>
                   <td className="px-4 py-3 text-center">
-                    {noFeedbackIds.has(inc.id) ? (
+                    {inc.needs_acknowledgment ? (
                       <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-300">
                         {t("incidents:noFeedback")}
+                      </span>
+                    ) : inc.acknowledged_at ? (
+                      <span className="text-[10px] font-semibold uppercase text-emerald-400">
+                        {t("incidents:feedbackOk")}
                       </span>
                     ) : (
                       <span className="text-gray-600">{t("common:empty")}</span>

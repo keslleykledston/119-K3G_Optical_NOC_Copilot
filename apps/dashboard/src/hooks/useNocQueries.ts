@@ -31,6 +31,27 @@ export function useHealth() {
   return useQuery({ queryKey: ["health"], queryFn: api.health, ...opts });
 }
 
+export function useCollectorSmartApiStatus(includeLiveProbe = false) {
+  return useQuery({
+    queryKey: ["collector-smartapi-status", includeLiveProbe],
+    queryFn: () => api.collectorSmartApiStatus(includeLiveProbe),
+    ...opts,
+  });
+}
+
+export function useTriggerCollector() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.triggerCollector("alarm_state"),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["collector-smartapi-status"] });
+      queryClient.invalidateQueries({ queryKey: ["overview"] });
+      queryClient.invalidateQueries({ queryKey: ["health"] });
+      queryClient.invalidateQueries({ queryKey: ["alarms"] });
+    },
+  });
+}
+
 export function useAlarms(filters: AlarmFilters) {
   return useQuery({
     queryKey: ["alarms", filters],
@@ -521,5 +542,16 @@ export function useExecutiveOverview(period: string = "7d", custom?: { from?: st
     queryFn: () => api.executiveOverview(filters),
     refetchInterval: 60_000,
     staleTime: 30_000,
+  });
+}
+
+export function useOpenIncidentForAlarm() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (alarmId: string) => api.openIncidentForAlarm(alarmId),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["incidents"] });
+      queryClient.invalidateQueries({ queryKey: ["incident", data.incident_id] });
+    },
   });
 }

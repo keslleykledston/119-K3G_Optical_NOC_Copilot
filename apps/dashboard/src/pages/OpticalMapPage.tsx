@@ -3,6 +3,7 @@ import { RefreshIndicator } from "@/components/noc/RefreshIndicator";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  useOpenIncidentForAlarm,
   useTopologyMapSegments,
   useTopologySiteDetail,
   useTopologySites,
@@ -10,8 +11,9 @@ import {
 import { api, type SpanStatusAuditResponse } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import type { MapSegment, OpticalSite, SpanEndpoint, TopologySiteDetail } from "@/lib/api";
-import { ChevronDown, ChevronRight, ClipboardList, MapPin, Network, Radio } from "lucide-react";
+import { ChevronDown, ChevronRight, ClipboardList, Loader2, MapPin, Network, Radio } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
 const STATUS_STYLES: Record<string, string> = {
   ok: "border-emerald-500/50 bg-emerald-500/10 text-emerald-300",
@@ -180,8 +182,16 @@ function DualPathLinkSegment({
 
 
 function SiteDetailPanel({ detail, loading }: { detail?: TopologySiteDetail; loading: boolean }) {
-  const { t } = useTranslation("common");
+  const { t } = useTranslation(["common", "dashboard"]);
+  const navigate = useNavigate();
+  const openIncident = useOpenIncidentForAlarm();
   const [boardsExpanded, setBoardsExpanded] = useState(false);
+
+  const onAlarmClick = (alarmId: string) => {
+    openIncident.mutate(alarmId, {
+      onSuccess: (data) => navigate(`/incidents/${data.incident_id}?focus=comment`),
+    });
+  };
 
   if (loading) {
     return (
@@ -320,16 +330,34 @@ function SiteDetailPanel({ detail, loading }: { detail?: TopologySiteDetail; loa
             {t("pages.opticalMap.activeAlarmsCount", { count: active_alarms.length })}
           </h3>
           <ul className="max-h-40 space-y-1 overflow-y-auto text-xs">
-            {active_alarms.map((a) => (
-              <li key={a.id} className="rounded border border-red-500/20 bg-red-500/5 px-2 py-1 text-emerald-200">
-                {a.friendly_alarm_line ?? (
-                  <>
-                    <span className="font-semibold text-red-300">{a.severity}</span>{" "}
-                    {a.alarm_name} — {a.device_name}
-                  </>
-                )}
-              </li>
-            ))}
+            {active_alarms.map((a) => {
+              const isOpening = openIncident.isPending && openIncident.variables === a.id;
+              return (
+                <li key={a.id}>
+                  <button
+                    type="button"
+                    disabled={openIncident.isPending}
+                    onClick={() => onAlarmClick(a.id)}
+                    title={t("dashboard:criticalAlarms.openIncident")}
+                    className={cn(
+                      "flex w-full items-center justify-between gap-2 rounded border border-red-500/20 bg-red-500/5 px-2 py-1 text-left text-emerald-200 transition-colors",
+                      "hover:bg-red-500/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-500/50",
+                      openIncident.isPending && !isOpening && "opacity-50"
+                    )}
+                  >
+                    <span className="min-w-0 truncate">
+                      {a.friendly_alarm_line ?? (
+                        <>
+                          <span className="font-semibold text-red-300">{a.severity}</span>{" "}
+                          {a.alarm_name} — {a.device_name}
+                        </>
+                      )}
+                    </span>
+                    {isOpening && <Loader2 className="h-3 w-3 shrink-0 animate-spin text-gray-400" />}
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
