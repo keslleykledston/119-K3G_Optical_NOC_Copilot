@@ -14,6 +14,8 @@
     "lastCollection": "Last Collection"
   },
   "sections": {
+    "severity": "Severity",
+    "scopeHealth": "Scope & health",
     "criticalAlarms": "Critical Alarms",
     "healthOverview": "Health Overview",
     "opticalHealth": "Optical Health",
@@ -28,7 +30,10 @@
   "health": {
     "api": "API",
     "database": "Database",
+    "postgresql": "PostgreSQL",
+    "redis": "Redis",
     "collector": "Collector",
+    "smartapi": "Smart API",
     "workers": "Workers"
   },
   "opticalRisk": {
@@ -55,6 +60,20 @@
   "healthPanel": {
     "title": "Platform Health",
     "error": "Failed to check component health."
+  },
+  "statusBar": {
+    "tagline": "optical network · real-time",
+    "collectionOk": "Collection OK",
+    "collectionCheck": "Check collection",
+    "collectionChipAria": "Collection status: {{status}} at {{time}}",
+    "mismatchAlarms": "{{count}} alarms not collected",
+    "mismatchChipAria": "{{count}} reported alarms were not collected",
+    "collectorLate": "Collector delayed · {{age}}",
+    "collectorLateAria": "Collector delayed for {{age}}",
+    "apiDown": "Smart API unavailable",
+    "apiDownAria": "Smart API unavailable after 5 missed collection cycles",
+    "force": "Force",
+    "telemetryTitle": "Smart API collection telemetry"
   },
   "metricsChart": {
     "noData": "No data in period"

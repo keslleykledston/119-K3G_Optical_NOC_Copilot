@@ -6,14 +6,19 @@ export default {
     extend: {
       colors: {
         noc: {
-          bg: "#0c1017",
-          panel: "#131a24",
-          border: "#1e2a3a",
-          critical: "#ef4444",
-          major: "#f97316",
-          minor: "#eab308",
-          warning: "#3b82f6",
-          info: "#6b7280",
+          bg: "#0c0f14",
+          panel: "#151a21",
+          nested: "#1b212a",
+          border: "rgba(255,255,255,0.09)",
+          "border-emphasis": "rgba(255,255,255,0.16)",
+          text: "#e6edf3",
+          "text-secondary": "#8b949e",
+          "text-tertiary": "#6e7681",
+          critical: "#f85149",
+          major: "#f0883e",
+          minor: "#e3b341",
+          warning: "#58a6ff",
+          ok: "#3fb950",
         },
       },
       fontFamily: {

@@ -23,11 +23,11 @@ class CollectorConfig(BaseSettings):
     postgres_user: str = "k3g"
     postgres_password: str = "changeme"
 
-    interval_alarm_state: int = Field(default=10, validation_alias="COLLECTOR_INTERVAL_ALARM_STATE")
-    interval_alarm_count: int = Field(default=30, validation_alias="COLLECTOR_INTERVAL_ALARM_COUNT")
-    interval_alarm_summary: int = Field(default=30, validation_alias="COLLECTOR_INTERVAL_ALARM_SUMMARY")
+    interval_alarm_state: int = Field(default=300, validation_alias="COLLECTOR_INTERVAL_ALARM_STATE")
+    interval_alarm_count: int = Field(default=300, validation_alias="COLLECTOR_INTERVAL_ALARM_COUNT")
+    interval_alarm_summary: int = Field(default=300, validation_alias="COLLECTOR_INTERVAL_ALARM_SUMMARY")
     interval_inventory: int = Field(default=300, validation_alias="COLLECTOR_INTERVAL_INVENTORY")
-    interval_measures: int = Field(default=30, validation_alias="COLLECTOR_INTERVAL_MEASURES")
+    interval_measures: int = Field(default=300, validation_alias="COLLECTOR_INTERVAL_MEASURES")
 
     backoff_base_seconds: int = Field(default=5, validation_alias="COLLECTOR_BACKOFF_BASE")
     backoff_max_seconds: int = Field(default=120, validation_alias="COLLECTOR_BACKOFF_MAX")

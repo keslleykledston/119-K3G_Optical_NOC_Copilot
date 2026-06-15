@@ -14,6 +14,8 @@
     "lastCollection": "Última Coleta"
   },
   "sections": {
+    "severity": "Severidade",
+    "scopeHealth": "Escopo & saúde",
     "criticalAlarms": "Alarmes Críticos",
     "healthOverview": "Visão de Saúde",
     "opticalHealth": "Saúde Óptica",
@@ -28,7 +30,10 @@
   "health": {
     "api": "API",
     "database": "Banco de dados",
+    "postgresql": "PostgreSQL",
+    "redis": "Redis",
     "collector": "Coletor",
+    "smartapi": "Smart API",
     "workers": "Workers"
   },
   "opticalRisk": {
@@ -55,6 +60,20 @@
   "healthPanel": {
     "title": "Saúde da Plataforma",
     "error": "Falha ao verificar saúde dos componentes."
+  },
+  "statusBar": {
+    "tagline": "rede óptica · tempo real",
+    "collectionOk": "Coleta OK",
+    "collectionCheck": "Verificar coleta",
+    "collectionChipAria": "Status da coleta: {{status}} às {{time}}",
+    "mismatchAlarms": "{{count}} alarmes não coletados",
+    "mismatchChipAria": "{{count}} alarmes reportados não foram coletados",
+    "collectorLate": "Coletor atrasado · {{age}}",
+    "collectorLateAria": "Coletor atrasado há {{age}}",
+    "apiDown": "Smart API indisponível",
+    "apiDownAria": "Smart API indisponível após 5 ciclos sem coleta",
+    "force": "Forçar",
+    "telemetryTitle": "Telemetria da coleta Smart API"
   },
   "metricsChart": {
     "noData": "Sem dados no período"

@@ -5,47 +5,85 @@
 body {
   margin: 0;
   font-family: system-ui, -apple-system, sans-serif;
+  background-color: theme("colors.noc.bg");
+  color: theme("colors.noc.text");
+  font-weight: 400;
 }
 
 @layer components {
   .dashboard-content {
     flex: 1;
     min-width: 0;
-    padding: clamp(16px, 2vw, 28px);
+    padding: clamp(14px, 2vw, 24px);
     overflow-x: hidden;
   }
 
   .page-grid {
     display: grid;
-    gap: 20px;
+    gap: 16px;
     max-width: 1920px;
     margin-inline: auto;
   }
 
-  .dashboard-header {
+  .noc-status-bar {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 12px 16px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 0.5px solid theme("colors.noc.border");
+    background: theme("colors.noc.panel");
   }
 
-  .collect-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 16px;
+  .noc-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 0.5px solid theme("colors.noc.border");
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.2;
+    white-space: nowrap;
   }
 
-  .kpi-grid {
+  .section-label {
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 0.5px solid theme("colors.noc.border");
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: theme("colors.noc.text-tertiary");
+  }
+
+  .kpi-row-4 {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .ops-grid-v2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
     gap: 16px;
+    align-items: start;
+  }
+
+  .ops-stack {
+    display: grid;
+    gap: 10px;
   }
 
   .health-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 12px;
+    gap: 10px;
   }
 
   .health-tile {
@@ -55,29 +93,9 @@ body {
     min-height: 72px;
     min-width: 0;
     padding: 12px;
-    border-radius: 0.375rem;
-    border: 1px solid theme("colors.noc.border");
-    background: color-mix(in srgb, theme("colors.noc.bg") 50%, transparent);
-  }
-
-  .ops-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(320px, 0.8fr);
-    gap: 20px;
-  }
-
-  .collect-field p:first-child {
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: theme("colors.gray.500");
-  }
-
-  .collect-field > div {
-    margin-top: 0.25rem;
-    font-weight: 600;
-    color: theme("colors.white");
-    overflow-wrap: anywhere;
+    border-radius: 10px;
+    border: 0.5px solid theme("colors.noc.border");
+    background: theme("colors.noc.nested");
   }
 
   .quick-summary-row {
@@ -85,8 +103,8 @@ body {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 8px 16px;
-    padding: 10px 0;
-    border-bottom: 1px solid theme("colors.noc.border");
+    padding: 8px 0;
+    border-bottom: 0.5px solid theme("colors.noc.border");
   }
 
   .quick-summary-row:last-child {
@@ -97,15 +115,16 @@ body {
   .quick-summary-label {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     min-width: 0;
-    font-size: 0.875rem;
-    color: theme("colors.gray.500");
+    font-size: 12px;
+    font-weight: 400;
+    color: theme("colors.noc.text-secondary");
   }
 
   .quick-summary-value {
-    font-size: 0.875rem;
-    font-weight: 600;
+    font-size: 12px;
+    font-weight: 500;
     text-align: right;
     white-space: nowrap;
   }
@@ -116,33 +135,23 @@ body {
     overflow-x: hidden;
   }
 
-  @media (min-width: 1536px) {
-    .kpi-grid {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+  @media (max-width: 900px) {
+    .kpi-row-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-  }
 
-  @media (max-width: 1199px) {
-    .ops-grid {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
-  }
-
-  @media (max-width: 1024px) {
-    .ops-grid {
+    .ops-grid-v2 {
       grid-template-columns: 1fr;
     }
   }
 
-  @media (max-width: 768px) {
-    .dashboard-content {
-      padding: 14px;
+  @media (max-width: 520px) {
+    .kpi-row-4 {
+      grid-template-columns: 1fr;
     }
 
-    .kpi-grid,
-    .collect-grid,
-    .health-grid {
-      grid-template-columns: 1fr;
+    .noc-status-bar {
+      align-items: flex-start;
     }
   }
 }

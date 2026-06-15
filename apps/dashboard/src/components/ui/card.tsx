@@ -10,7 +10,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-lg border border-noc-border bg-noc-panel/80 backdrop-blur-sm",
+        "rounded-[10px] border-[0.5px] border-noc-border bg-noc-panel backdrop-blur-sm",
         className
       )}
     >
@@ -36,7 +36,7 @@ export function CardTitle({
   className?: string;
   children: React.ReactNode;
 }) {
-  return <h3 className={cn("text-sm font-medium text-gray-400", className)}>{children}</h3>;
+  return <h3 className={cn("text-xs font-medium text-noc-text-secondary", className)}>{children}</h3>;
 }
 
 export function CardContent({

@@ -9,8 +9,8 @@ export const SEVERITY_COLORS: Record<string, string> = {
 };
 
 export const HEALTH_COLORS: Record<string, string> = {
-  ok: "bg-emerald-500",
-  warning: "bg-amber-500",
-  error: "bg-red-500",
-  unknown: "bg-gray-500",
+  ok: "bg-noc-ok",
+  warning: "bg-noc-minor",
+  error: "bg-noc-critical",
+  unknown: "bg-noc-text-tertiary",
 };
