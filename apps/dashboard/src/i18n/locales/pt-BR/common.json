@@ -39,7 +39,9 @@
   "layout": {
     "brand": "K3G NOC",
     "subtitle": "Optical Copilot",
-    "footer": "Somente leitura · Atualização automática 30s"
+    "footer": "Somente leitura · Atualização automática 30s",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu"
   },
   "sound": {
     "enabled": "Som NOC ativo",

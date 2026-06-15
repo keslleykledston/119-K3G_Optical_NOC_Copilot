@@ -19,20 +19,35 @@ const accents = {
 };
 
 export function StatCard({ title, value, accent = "default", loading, subtitle }: StatCardProps) {
+  const borderClass = accents[accent].split(" ")[0];
+  const valueClass = accents[accent].split(" ").slice(1).join(" ");
+
   return (
-    <Card className={cn("border-l-4", accents[accent].split(" ")[0])}>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
+    <Card
+      className={cn(
+        "flex h-full min-h-[112px] min-w-0 flex-col border-l-4",
+        borderClass,
+      )}
+    >
+      <CardHeader className="pb-1">
+        <CardTitle className="line-clamp-2 text-xs leading-snug">{title}</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-1 flex-col justify-center pt-0">
         {loading ? (
           <Skeleton className="h-8 w-16" />
         ) : (
           <>
-            <p className={cn("text-3xl font-bold tabular-nums", accents[accent].split(" ").slice(1))}>
+            <p
+              className={cn(
+                "text-2xl font-bold tabular-nums sm:text-3xl",
+                valueClass,
+              )}
+            >
               {value}
             </p>
-            {subtitle && <p className="mt-1 text-xs text-gray-500">{subtitle}</p>}
+            {subtitle && (
+              <p className="mt-1 line-clamp-2 text-xs text-gray-500">{subtitle}</p>
+            )}
           </>
         )}
       </CardContent>

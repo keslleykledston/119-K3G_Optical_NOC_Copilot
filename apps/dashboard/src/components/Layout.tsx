@@ -31,13 +31,16 @@ import {
   HeartPulse,
   Layers,
   LayoutDashboard,
+  Menu,
   Monitor,
   PieChart,
   Plug,
   Server,
   Shield,
   Users,
+  X,
 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink, Outlet } from "react-router-dom";
 
@@ -84,60 +87,119 @@ export default function Layout() {
   const overview = useOverview();
   const criticalCount = overview.data?.critical ?? 0;
   const totalAlarms = overview.data?.total_active ?? 0;
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth >= 1024) setMobileOpen(false);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const closeMobile = () => setMobileOpen(false);
 
   return (
     <div className="flex min-h-screen bg-noc-bg">
-      <aside className="flex w-56 shrink-0 flex-col border-r border-noc-border bg-[#0a0e14]">
-        <div className="border-b border-noc-border px-4 py-5">
+      {mobileOpen && (
+        <button
+          type="button"
+          aria-label={t("layout.closeMenu")}
+          className="fixed inset-0 z-40 bg-black/60 lg:hidden"
+          onClick={closeMobile}
+        />
+      )}
+
+      <aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-50 flex flex-col border-r border-noc-border bg-[#0a0e14] transition-transform duration-200",
+          "w-56 md:w-16 lg:static lg:z-auto lg:w-56 lg:translate-x-0",
+          mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0",
+        )}
+      >
+        <div className="border-b border-noc-border px-3 py-4 lg:px-4 lg:py-5">
           <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded bg-red-600/20 text-red-400">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-red-600/20 text-red-400">
               <Bell className="h-4 w-4" />
             </span>
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 md:hidden lg:block">
               <h1 className="text-sm font-bold tracking-wide text-white">{t("layout.brand")}</h1>
               <p className="text-[10px] uppercase tracking-widest text-gray-600">{t("layout.subtitle")}</p>
               <div className="mt-2">
                 <TenantSelector compact />
               </div>
             </div>
+            <button
+              type="button"
+              className="ml-auto rounded p-1 text-gray-400 hover:bg-noc-border/40 hover:text-white md:hidden"
+              aria-label={t("layout.closeMenu")}
+              onClick={closeMobile}
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
         </div>
-        <nav className="flex-1 space-y-1 p-3">
+
+        <nav className="flex-1 space-y-1 overflow-y-auto p-2 md:px-1.5 lg:p-3">
           {navItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
+              title={t(`nav.${item.key}`)}
+              onClick={closeMobile}
               className={({ isActive }) =>
                 cn(
-                  "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors",
+                  "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors md:justify-center md:px-2 lg:justify-start lg:px-3",
                   isActive
-                    ? "bg-red-500/10 text-red-300 border border-red-500/20"
+                    ? "border border-red-500/20 bg-red-500/10 text-red-300"
                     : item.primary
                       ? "text-gray-400 hover:bg-noc-border/40 hover:text-gray-200"
-                      : "text-gray-600 hover:text-gray-400"
+                      : "text-gray-600 hover:text-gray-400",
                 )
               }
             >
               <item.icon className="h-4 w-4 shrink-0" />
-              <span className="flex-1 truncate">{t(`nav.${item.key}`)}</span>
-              {item.key === "dashboard" && (
-                <LayoutNavBadge count={criticalCount} variant="critical" />
-              )}
-              {item.key === "alarms" && <LayoutNavBadge count={totalAlarms} />}
+              <span className="flex-1 truncate md:hidden lg:inline">{t(`nav.${item.key}`)}</span>
+              <span className="md:hidden lg:contents">
+                {item.key === "dashboard" && (
+                  <LayoutNavBadge count={criticalCount} variant="critical" />
+                )}
+                {item.key === "alarms" && <LayoutNavBadge count={totalAlarms} />}
+              </span>
             </NavLink>
           ))}
         </nav>
-        <div className="border-t border-noc-border p-3 space-y-2">
-          <LanguageSelector compact />
-          <NocSoundToggle />
-          <p className="text-[10px] text-gray-600">{t("layout.footer")}</p>
+
+        <div className="hidden space-y-2 border-t border-noc-border p-3 md:block">
+          <div className="md:hidden lg:block">
+            <LanguageSelector compact />
+            <NocSoundToggle />
+            <p className="text-[10px] text-gray-600">{t("layout.footer")}</p>
+          </div>
         </div>
       </aside>
-      <main className="flex-1 overflow-auto p-6">
-        <NocNotificationProvider>
-          <Outlet />
-        </NocNotificationProvider>
-      </main>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex items-center gap-3 border-b border-noc-border bg-[#0a0e14]/80 px-4 py-3 md:hidden">
+          <button
+            type="button"
+            className="rounded-md border border-noc-border p-2 text-gray-300 hover:bg-noc-border/40"
+            aria-label={t("layout.openMenu")}
+            onClick={() => setMobileOpen(true)}
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-white">{t("layout.brand")}</p>
+          </div>
+        </div>
+
+        <main className="dashboard-content overflow-auto">
+          <NocNotificationProvider>
+            <Outlet />
+          </NocNotificationProvider>
+        </main>
+      </div>
     </div>
   );
 }

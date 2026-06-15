@@ -6,7 +6,7 @@ export function SeverityBadge({ severity }: { severity: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded border px-2 py-0.5 text-xs font-semibold uppercase tracking-wide",
+        "inline-flex min-w-[4.5rem] items-center justify-center rounded border px-2 py-0.5 text-xs font-semibold uppercase tracking-wide",
         SEVERITY_COLORS[key] || SEVERITY_COLORS.INFO
       )}
     >

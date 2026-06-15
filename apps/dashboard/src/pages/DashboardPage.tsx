@@ -3,8 +3,10 @@ import { HealthPanel } from "@/components/noc/HealthPanel";
 import { RefreshIndicator } from "@/components/noc/RefreshIndicator";
 import { SmartApiCollectionPanel } from "@/components/noc/SmartApiCollectionPanel";
 import { StatCard } from "@/components/noc/StatCard";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAlarms, useHealth, useOpticalHealth, useOverview } from "@/hooks/useNocQueries";
 import { dateFnsLocale } from "@/lib/dateLocale";
+import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { Activity, Radio, Server, MapPin } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -39,15 +41,20 @@ export default function DashboardPage() {
     ? format(new Date(o.last_collection_at), "dd/MM/yyyy HH:mm:ss", { locale })
     : tc("empty");
 
+  const collectorOk =
+    health.data?.components.find((c) => c.name === "collector")?.status === "ok";
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
+    <div className="page-grid">
+      <header className="dashboard-header">
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold tracking-tight text-white">{t("title")}</h1>
-          <p className="text-sm text-gray-500">{t("subtitle")}</p>
+          <p className="mt-1 text-sm text-gray-500">{t("subtitle")}</p>
         </div>
-        <RefreshIndicator isFetching={isFetching} updatedAt={updatedAt} />
-      </div>
+        <div className="shrink-0 max-sm:w-full max-sm:pt-1">
+          <RefreshIndicator isFetching={isFetching} updatedAt={updatedAt} />
+        </div>
+      </header>
 
       {overview.isError && (
         <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
@@ -57,7 +64,7 @@ export default function DashboardPage() {
 
       <SmartApiCollectionPanel />
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 xl:grid-cols-8">
+      <section aria-label={t("stats.critical")} className="kpi-grid">
         <StatCard
           title={t("stats.critical")}
           value={o?.critical ?? 0}
@@ -98,13 +105,7 @@ export default function DashboardPage() {
           value={o?.devices_with_alarms ?? 0}
           loading={overview.isLoading}
         />
-        <StatCard
-          title={t("stats.lastCollection")}
-          value={o?.last_collection_status === "SUCCESS" ? tc("status.ok") : o?.last_collection_status || tc("empty")}
-          loading={overview.isLoading}
-          subtitle={lastCollection}
-        />
-        <Link to="/optical-health" className="block">
+        <Link to="/optical-health" className="block h-full min-w-0">
           <StatCard
             title={t("opticalRisk.title")}
             value={opticalHealth.data?.summary.sites_at_risk ?? 0}
@@ -115,7 +116,13 @@ export default function DashboardPage() {
             })}
           />
         </Link>
-      </div>
+        <StatCard
+          title={t("stats.lastCollection")}
+          value={o?.last_collection_status === "SUCCESS" ? tc("status.ok") : o?.last_collection_status || tc("empty")}
+          loading={overview.isLoading}
+          subtitle={lastCollection}
+        />
+      </section>
 
       <HealthPanel
         data={health.data}
@@ -123,48 +130,63 @@ export default function DashboardPage() {
         error={health.isError}
       />
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <section aria-label={t("criticalAlarms.title")} className="ops-grid">
         <CriticalAlarmsList
           alarms={nocCriticalAlarms}
           loading={criticalAlarms.isLoading}
         />
 
-        <div className="rounded-lg border border-noc-border bg-noc-panel/80 p-4">
-          <h3 className="mb-4 text-sm font-medium text-gray-400">{t("quickSummary.title")}</h3>
-          <dl className="space-y-3 text-sm">
-            <div className="flex items-center gap-3">
-              <Activity className="h-4 w-4 text-red-400" />
-              <dt className="text-gray-500">{t("quickSummary.whatCritical")}</dt>
-              <dd className="ml-auto font-semibold text-red-400">
-                {t("quickSummary.alarmsCount", { count: o?.critical ?? 0 })}
-              </dd>
-            </div>
-            <div className="flex items-center gap-3">
-              <MapPin className="h-4 w-4 text-orange-400" />
-              <dt className="text-gray-500">{t("quickSummary.where")}</dt>
-              <dd className="ml-auto font-semibold text-white">
-                {t("quickSummary.sitesCount", { count: o?.sites_impacted ?? 0 })}
-              </dd>
-            </div>
-            <div className="flex items-center gap-3">
-              <Server className="h-4 w-4 text-yellow-400" />
-              <dt className="text-gray-500">{t("quickSummary.whichDevice")}</dt>
-              <dd className="ml-auto font-semibold text-white">
-                {t("quickSummary.devicesCount", { count: o?.devices_with_alarms ?? 0 })}
-              </dd>
-            </div>
-            <div className="flex items-center gap-3">
-              <Radio className="h-4 w-4 text-blue-400" />
-              <dt className="text-gray-500">{t("quickSummary.collectionWorking")}</dt>
-              <dd className="ml-auto font-semibold text-white">
-                {health.data?.components.find((c) => c.name === "collector")?.status === "ok"
-                  ? t("quickSummary.yes")
-                  : t("quickSummary.check")}
-              </dd>
-            </div>
-          </dl>
-        </div>
-      </div>
+        <Card className="min-w-0">
+          <CardHeader>
+            <CardTitle>{t("quickSummary.title")}</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <dl>
+              <div className="quick-summary-row">
+                <dt className="quick-summary-label">
+                  <Activity className="h-4 w-4 shrink-0 text-red-400" />
+                  <span>{t("quickSummary.whatCritical")}</span>
+                </dt>
+                <dd className={cn("quick-summary-value text-red-400")}>
+                  {t("quickSummary.alarmsCount", { count: o?.critical ?? 0 })}
+                </dd>
+              </div>
+              <div className="quick-summary-row">
+                <dt className="quick-summary-label">
+                  <MapPin className="h-4 w-4 shrink-0 text-orange-400" />
+                  <span>{t("quickSummary.where")}</span>
+                </dt>
+                <dd className="quick-summary-value text-white">
+                  {t("quickSummary.sitesCount", { count: o?.sites_impacted ?? 0 })}
+                </dd>
+              </div>
+              <div className="quick-summary-row">
+                <dt className="quick-summary-label">
+                  <Server className="h-4 w-4 shrink-0 text-yellow-400" />
+                  <span>{t("quickSummary.whichDevice")}</span>
+                </dt>
+                <dd className="quick-summary-value text-white">
+                  {t("quickSummary.devicesCount", { count: o?.devices_with_alarms ?? 0 })}
+                </dd>
+              </div>
+              <div className="quick-summary-row">
+                <dt className="quick-summary-label">
+                  <Radio className="h-4 w-4 shrink-0 text-blue-400" />
+                  <span>{t("quickSummary.collectionWorking")}</span>
+                </dt>
+                <dd
+                  className={cn(
+                    "quick-summary-value",
+                    collectorOk ? "text-emerald-400" : "text-amber-400",
+                  )}
+                >
+                  {collectorOk ? t("quickSummary.yes") : t("quickSummary.check")}
+                </dd>
+              </div>
+            </dl>
+          </CardContent>
+        </Card>
+      </section>
     </div>
   );
 }

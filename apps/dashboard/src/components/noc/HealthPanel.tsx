@@ -24,36 +24,33 @@ export function HealthPanel({
   };
 
   return (
-    <Card>
+    <Card className="min-w-0">
       <CardHeader>
         <CardTitle>{t("dashboard:healthPanel.title")}</CardTitle>
       </CardHeader>
       <CardContent>
         {loading && (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="health-grid">
             {Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-16" />
+              <Skeleton key={i} className="h-[72px]" />
             ))}
           </div>
         )}
         {error && <p className="text-sm text-red-400">{t("dashboard:healthPanel.error")}</p>}
         {data && (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="health-grid">
             {data.components.map((c) => (
-              <div
-                key={c.name}
-                className="flex items-start gap-2 rounded-md border border-noc-border bg-noc-bg/50 p-3"
-              >
+              <div key={c.name} className="health-tile">
                 <span
                   className={cn(
                     "mt-1 h-2.5 w-2.5 shrink-0 rounded-full",
-                    HEALTH_COLORS[c.status] || HEALTH_COLORS.unknown
+                    HEALTH_COLORS[c.status] || HEALTH_COLORS.unknown,
                   )}
                   title={c.status}
                 />
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-gray-200">{componentLabel(c.name)}</p>
-                  <p className="truncate text-xs text-gray-500">{c.message}</p>
+                  <p className="mt-0.5 line-clamp-2 text-xs text-gray-500">{c.message}</p>
                 </div>
               </div>
             ))}

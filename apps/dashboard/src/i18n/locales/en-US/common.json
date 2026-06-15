@@ -39,7 +39,9 @@
   "layout": {
     "brand": "K3G NOC",
     "subtitle": "Optical Copilot",
-    "footer": "Read-only · Auto-refresh 30s"
+    "footer": "Read-only · Auto-refresh 30s",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "sound": {
     "enabled": "NOC sound on",

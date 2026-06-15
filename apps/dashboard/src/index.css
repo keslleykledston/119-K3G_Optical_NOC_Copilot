@@ -6,3 +6,143 @@ body {
   margin: 0;
   font-family: system-ui, -apple-system, sans-serif;
 }
+
+@layer components {
+  .dashboard-content {
+    flex: 1;
+    min-width: 0;
+    padding: clamp(16px, 2vw, 28px);
+    overflow-x: hidden;
+  }
+
+  .page-grid {
+    display: grid;
+    gap: 20px;
+    max-width: 1920px;
+    margin-inline: auto;
+  }
+
+  .dashboard-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px 16px;
+  }
+
+  .collect-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 16px;
+  }
+
+  .health-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+  }
+
+  .health-tile {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 72px;
+    min-width: 0;
+    padding: 12px;
+    border-radius: 0.375rem;
+    border: 1px solid theme("colors.noc.border");
+    background: color-mix(in srgb, theme("colors.noc.bg") 50%, transparent);
+  }
+
+  .ops-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(320px, 0.8fr);
+    gap: 20px;
+  }
+
+  .collect-field p:first-child {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: theme("colors.gray.500");
+  }
+
+  .collect-field > div {
+    margin-top: 0.25rem;
+    font-weight: 600;
+    color: theme("colors.white");
+    overflow-wrap: anywhere;
+  }
+
+  .quick-summary-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid theme("colors.noc.border");
+  }
+
+  .quick-summary-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .quick-summary-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    font-size: 0.875rem;
+    color: theme("colors.gray.500");
+  }
+
+  .quick-summary-value {
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .alarms-scroll {
+    max-height: 420px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  @media (min-width: 1536px) {
+    .kpi-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 1199px) {
+    .ops-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .ops-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .dashboard-content {
+      padding: 14px;
+    }
+
+    .kpi-grid,
+    .collect-grid,
+    .health-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+}
