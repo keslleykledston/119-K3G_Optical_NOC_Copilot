@@ -20,6 +20,10 @@
     "successRate": "Success rate (24h)",
     "workerFailures": "Worker failures (24h)",
     "smartapiStatus": "Smart API status",
+    "alarmMismatches24h": "Alarm fetch mismatches (24h)",
+    "alarmIntegrityOpen": "Open collection alert",
+    "yes": "Yes",
+    "no": "No",
     "integrationErrors": "Integration errors (24h)"
   },
   "table": {

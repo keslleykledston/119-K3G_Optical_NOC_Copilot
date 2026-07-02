@@ -87,6 +87,8 @@ class AuditOverview(BaseModel):
     worker_failures_24h: int
     smartapi_status: str
     integration_errors_24h: int
+    alarm_fetch_mismatches_24h: int = 0
+    alarm_integrity_open: bool = False
 
 
 class SmartApiSourceCreate(BaseModel):

@@ -3,6 +3,7 @@ import Layout from "./components/Layout";
 import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
 import AlarmsPage from "./pages/AlarmsPage";
+import AlarmDetailPage from "./pages/AlarmDetailPage";
 import IncidentsPage from "./pages/IncidentsPage";
 import IncidentDetailPage from "./pages/IncidentDetailPage";
 import CorrelationsPage from "./pages/CorrelationsPage";
@@ -57,6 +58,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/alarms" element={<AlarmsPage />} />
+        <Route path="/alarms/:instance_id" element={<AlarmDetailPage />} />
         <Route path="/incidents" element={<IncidentsPage />} />
         <Route path="/incidents/:id" element={<IncidentDetailPage />} />
         <Route path="/correlations" element={<CorrelationsPage />} />

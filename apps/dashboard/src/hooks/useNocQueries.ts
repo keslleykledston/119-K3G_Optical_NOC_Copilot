@@ -60,6 +60,43 @@ export function useAlarms(filters: AlarmFilters) {
   });
 }
 
+export function useAlarmInstances(filters: import("@/lib/api").AlarmInstanceFilters) {
+  return useQuery({
+    queryKey: ["alarm-instances", filters],
+    queryFn: () => api.alarmInstances(filters),
+    ...opts,
+  });
+}
+
+export function useAlarmInstance(id: string | undefined) {
+  return useQuery({
+    queryKey: ["alarm-instance", id],
+    queryFn: () => api.alarmInstance(id!),
+    enabled: !!id,
+    ...opts,
+  });
+}
+
+export function useAlarmStatistics() {
+  return useQuery({
+    queryKey: ["alarm-statistics"],
+    queryFn: () => api.alarmStatistics(),
+    staleTime: 60_000,
+  });
+}
+
+export function useAddAlarmTreatment(instanceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: { treatment_type: string; message: string; visibility?: string }) =>
+      api.addAlarmTreatment(instanceId, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["alarm-instance", instanceId] });
+      queryClient.invalidateQueries({ queryKey: ["alarm-instances"] });
+    },
+  });
+}
+
 export function useDevices(site?: string, page = 0, limit = 50) {
   return useQuery({
     queryKey: ["devices", site, page, limit],

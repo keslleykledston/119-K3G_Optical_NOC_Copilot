@@ -15,6 +15,7 @@ from api.routers import (
     learning,
     services,
     alarms,
+    alarm_instances,
     cases,
     collector,
     executive,
@@ -73,6 +74,7 @@ app.add_middleware(
 
 app.include_router(status.router, prefix="/api/v1", tags=["status"])
 app.include_router(dashboard.router, prefix="/api/v1")
+app.include_router(alarm_instances.router, prefix="/api/v1")
 app.include_router(alarms.router, prefix="/api/v1")
 app.include_router(collector.router, prefix="/api/v1")
 app.include_router(audit.router, prefix="/api/v1")

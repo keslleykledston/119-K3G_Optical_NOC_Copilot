@@ -11,6 +11,7 @@ RUN pip install --no-cache-dir \
     -r packages/smartapi-client/requirements.txt
 
 COPY apps/collector/src ./src
+COPY apps/collector/entrypoint.sh ./entrypoint.sh
 COPY packages/db ./packages/db
 COPY packages/smartapi-client/src ./packages/smartapi-client/src
 COPY packages/correlation-core/src ./packages/correlation-core/src
@@ -18,4 +19,5 @@ COPY packages/shared-types/src ./packages/shared-types/src
 
 ENV PYTHONPATH=/app/src:/app/packages/db/src:/app/packages/smartapi-client/src:/app/packages/correlation-core/src:/app/packages/shared-types/src
 
-CMD ["python", "-m", "collector.main"]
+RUN chmod +x /app/entrypoint.sh
+ENTRYPOINT ["/app/entrypoint.sh"]

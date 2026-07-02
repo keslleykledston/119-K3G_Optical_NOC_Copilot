@@ -23,13 +23,47 @@ function apiHeaders(extra?: HeadersInit): HeadersInit {
   };
 }
 
-async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${BASE}${path}`, {
-    ...init,
-    headers: apiHeaders(init?.headers),
-  });
+type FetchJsonInit = RequestInit & { timeoutMs?: number };
+
+async function fetchJson<T>(path: string, init?: FetchJsonInit): Promise<T> {
+  const { timeoutMs, ...requestInit } = init ?? {};
+  const controller = timeoutMs ? new AbortController() : undefined;
+  const timer =
+    timeoutMs && controller
+      ? window.setTimeout(() => controller.abort(), timeoutMs)
+      : undefined;
+
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}${path}`, {
+      ...requestInit,
+      signal: controller?.signal,
+      headers: apiHeaders(requestInit.headers),
+    });
+  } catch (err) {
+    if (controller?.signal.aborted) {
+      throw new Error(`API timeout: ${path}`);
+    }
+    throw err;
+  } finally {
+    if (timer) window.clearTimeout(timer);
+  }
+
   if (!res.ok) {
-    throw new Error(`API ${res.status}: ${path}`);
+    let detail = "";
+    try {
+      const body = (await res.json()) as { detail?: string | { msg?: string }[]; message?: string };
+      if (typeof body.detail === "string") {
+        detail = body.detail;
+      } else if (Array.isArray(body.detail)) {
+        detail = body.detail.map((item) => item.msg ?? String(item)).join("; ");
+      } else if (body.message) {
+        detail = body.message;
+      }
+    } catch {
+      /* ignore parse errors */
+    }
+    throw new Error(detail ? `API ${res.status}: ${detail}` : `API ${res.status}: ${path}`);
   }
   if (res.status === 204) {
     return undefined as T;
@@ -124,6 +158,90 @@ export interface PaginatedAlarms {
   total: number;
   offset: number;
   limit: number;
+}
+
+export interface AlarmInstance {
+  id: string;
+  fingerprint_id: string;
+  ticket_number: number;
+  status: string;
+  severity_current: string | null;
+  first_seen_at: string;
+  last_seen_at: string;
+  cleared_at: string | null;
+  occurrence_number: number;
+  repeat_count: number;
+  is_flapping: boolean;
+  is_recurrent: boolean;
+  active_duration_seconds: number | null;
+  linked_incident_id: string | null;
+  treatment_count: number;
+  is_treated: boolean;
+  friendly_alarm_line: string | null;
+  friendly_description: string | null;
+}
+
+export interface PaginatedAlarmInstances {
+  items: AlarmInstance[];
+  total: number;
+  offset: number;
+  limit: number;
+}
+
+export interface AlarmInstanceFilters {
+  status?: string;
+  severity?: string;
+  site_code?: string;
+  neighbor_site?: string;
+  path_type?: string;
+  board_id?: string;
+  fingerprint_id?: string;
+  is_flapping?: boolean;
+  is_recurrent?: boolean;
+  offset?: number;
+  limit?: number;
+}
+
+export interface AlarmInstanceDetail {
+  instance: AlarmInstance;
+  fingerprint: {
+    id: string;
+    fingerprint_hash: string;
+    alarm_name: string;
+    site_code: string | null;
+    neighbor_site: string | null;
+    path_type: string | null;
+    board_id: string | null;
+    friendly_name: string | null;
+    friendly_description: string | null;
+  };
+  events: Array<{ id: string; event_type: string; severity: string | null; collected_at: string }>;
+  treatments: Array<{
+    id: string;
+    treatment_type: string;
+    message: string;
+    visibility: string;
+    author: string;
+    created_at: string;
+  }>;
+  statistics: {
+    total_occurrences: number;
+    mttr_seconds: number | null;
+    recurrent_count: number;
+    flap_count: number;
+  } | null;
+  linked_incident: { id: string; title: string; status: string } | null;
+  friendly_context: Record<string, unknown> | null;
+  recurrent_history: AlarmInstance[];
+}
+
+export interface AlarmTimelineItem {
+  type: string;
+  event_type: string;
+  timestamp: string;
+  author?: string;
+  message?: string;
+  severity?: string;
 }
 
 export interface DeviceEnriched {
@@ -805,6 +923,35 @@ export const api = {
     });
     return fetchJson<PaginatedAlarms>(`/api/v1/alarms/active?${params}`);
   },
+  alarmInstances: (filters: AlarmInstanceFilters = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([k, v]) => {
+      if (v !== undefined && v !== "") params.set(k, String(v));
+    });
+    return fetchJson<PaginatedAlarmInstances>(`/api/v1/alarms/instances?${params}`);
+  },
+  alarmInstance: (id: string) =>
+    fetchJson<AlarmInstanceDetail>(`/api/v1/alarms/instances/${id}`),
+  alarmInstanceTimeline: (id: string) =>
+    fetchJson<AlarmTimelineItem[]>(`/api/v1/alarms/instances/${id}/timeline`),
+  addAlarmTreatment: (
+    instanceId: string,
+    payload: { treatment_type: string; message: string; visibility?: string },
+  ) =>
+    fetchJson<{ id: string; message: string }>(`/api/v1/alarms/instances/${instanceId}/treatments`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  acknowledgeAlarmInstance: (instanceId: string) =>
+    fetchJson<AlarmInstance>(`/api/v1/alarms/instances/${instanceId}/acknowledge`, {
+      method: "POST",
+    }),
+  alarmStatistics: () =>
+    fetchJson<{
+      top_recurrent: Array<Record<string, string>>;
+      top_flapping: Array<Record<string, string>>;
+      occurrences_by_day: Array<{ day: string; count: number }>;
+    }>("/api/v1/alarms/statistics"),
   devices: (site?: string, offset = 0, limit = 50) => {
     const params = new URLSearchParams({ offset: String(offset), limit: String(limit) });
     if (site) params.set("site", site);
@@ -934,11 +1081,20 @@ export const api = {
     fetchJson<SiteInventory>(`/api/v1/optical/site/${encodeURIComponent(code)}`),
   aiHealth: () => fetchJson<AiHealth>("/api/v1/ai/health"),
   aiExplainIncident: (id: string) =>
-    fetchJson<AiReportResult>(`/api/v1/ai/incidents/${id}/explain`, { method: "POST" }),
+    fetchJson<AiReportResult>(`/api/v1/ai/incidents/${id}/explain`, {
+      method: "POST",
+      timeoutMs: 120_000,
+    }),
   aiRcaDraft: (id: string) =>
-    fetchJson<AiReportResult>(`/api/v1/ai/incidents/${id}/rca-draft`, { method: "POST" }),
+    fetchJson<AiReportResult>(`/api/v1/ai/incidents/${id}/rca-draft`, {
+      method: "POST",
+      timeoutMs: 120_000,
+    }),
   aiNocMessage: (id: string) =>
-    fetchJson<AiReportResult>(`/api/v1/ai/incidents/${id}/noc-message`, { method: "POST" }),
+    fetchJson<AiReportResult>(`/api/v1/ai/incidents/${id}/noc-message`, {
+      method: "POST",
+      timeoutMs: 120_000,
+    }),
   aiExplainCorrelation: (id: string) =>
     fetchJson<AiReportResult>(`/api/v1/ai/correlations/${id}/explain`, { method: "POST" }),
   aiAsk: (question: string, incidentId: string) =>
@@ -2007,6 +2163,8 @@ export interface AuditOverview {
   worker_failures_24h: number;
   smartapi_status: string;
   integration_errors_24h: number;
+  alarm_fetch_mismatches_24h: number;
+  alarm_integrity_open: boolean;
 }
 
 export interface SmartApiSource {

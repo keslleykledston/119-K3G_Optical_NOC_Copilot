@@ -24,6 +24,7 @@ class AlarmRepository:
         now: datetime | None = None,
         *,
         tenant_id: str = "default",
+        allow_clear_stale: bool = True,
     ) -> tuple[int, int]:
         now = now or datetime.now(timezone.utc)
         seen_external_ids: set[str] = set()
@@ -93,16 +94,17 @@ class AlarmRepository:
             AlarmState.source_id == source_id,
             AlarmState.status == "ACTIVE",
         )
-        if seen_external_ids:
-            stale_query = stale_query.where(
-                AlarmState.external_id.notin_(seen_external_ids)
-            )
-        stale = self.db.scalars(stale_query).all()
-        for alarm in stale:
-            if alarm.external_id not in seen_external_ids:
-                alarm.status = "CLEARED"
-                alarm.last_seen_at = now
-                self._add_event(source_id, alarm.external_id, "CLEARED", alarm.severity, "CLEARED")
+        if allow_clear_stale:
+            if seen_external_ids:
+                stale_query = stale_query.where(
+                    AlarmState.external_id.notin_(seen_external_ids)
+                )
+            stale = self.db.scalars(stale_query).all()
+            for alarm in stale:
+                if alarm.external_id not in seen_external_ids:
+                    alarm.status = "CLEARED"
+                    alarm.last_seen_at = now
+                    self._add_event(source_id, alarm.external_id, "CLEARED", alarm.severity, "CLEARED")
 
         return len(seen_external_ids), written
 

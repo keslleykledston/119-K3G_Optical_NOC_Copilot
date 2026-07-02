@@ -88,6 +88,12 @@ class RcaLink(Base):
     correlation_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("correlation_results.id", ondelete="SET NULL")
     )
+    alarm_instance_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("alarm_instances.id", ondelete="SET NULL")
+    )
+    fingerprint_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("alarm_fingerprints.id", ondelete="SET NULL")
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

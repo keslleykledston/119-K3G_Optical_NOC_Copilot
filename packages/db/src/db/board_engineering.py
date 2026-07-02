@@ -186,7 +186,7 @@ def span_direction_segment(
 
 def friendly_alarm_line(
     *,
-    severity: str,
+    severity: str | None = None,
     alarm_name: str | None = None,
     card_short_model: str | None = None,
     physical_id: str | None = None,
@@ -197,7 +197,8 @@ def friendly_alarm_line(
     medium: str | None = None,
     short_description: str | None = None,
 ) -> str | None:
-    """Single NOC alarm line: SEVERITY name — CARD #id · role site > neighbor · path / medium."""
+    """Single NOC alarm line without severity (shown separately as badge)."""
+    _ = severity
     name = (alarm_name or "").strip().rstrip(".")
     if not name and short_description:
         title = friendly_alarm_title(
@@ -205,15 +206,13 @@ def friendly_alarm_line(
             physical_id=physical_id,
             short_description=short_description,
         )
-        if title:
-            return f"{severity.upper()} — {title}"
-        return None
+        return title
     if not name:
         return None
 
     card = card_short_model or "Placa"
     pid = f" #{physical_id}" if physical_id else ""
-    head = f"{severity.upper()} {name} — {card}{pid}"
+    head = f"{name} — {card}{pid}"
 
     direction = span_direction_segment(site=site, neighbor_site=neighbor_site, role=role)
     if not direction and short_description:

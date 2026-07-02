@@ -9,6 +9,7 @@ from db.inventory_mapping import resolve_site_code
 from db.models import AlarmState
 from db.models_incidents import Incident, IncidentAlarmLink, IncidentNote, IncidentTimeline
 from db.repositories.audit import AuditRepository
+from db.repositories.alarm_identity import AlarmIdentityRepository
 from db.repositories.operations import OperationsRepository
 from db.repositories.optical_inventory import OpticalInventoryRepository
 from db.repositories.topology import TopologyRepository
@@ -487,9 +488,19 @@ class IncidentRepository:
         if existing:
             return existing
 
-        link = IncidentAlarmLink(incident_id=incident_id, alarm_id=alarm_id)
+        identity_repo = AlarmIdentityRepository(self.db)
+        alarm_instance = identity_repo.find_active_instance_for_alarm_state(tenant_id, alarm)
+
+        link = IncidentAlarmLink(
+            incident_id=incident_id,
+            alarm_id=alarm_id,
+            alarm_instance_id=alarm_instance.id if alarm_instance else None,
+        )
         self.db.add(link)
         self.db.flush()
+
+        if alarm_instance:
+            identity_repo.link_incident(tenant_id, alarm_instance.id, incident_id, actor=actor)
 
         self._add_timeline(
             incident_id,
@@ -498,6 +509,7 @@ class IncidentRepository:
             created_by=actor,
             details={
                 "alarm_id": str(alarm_id),
+                "alarm_instance_id": str(alarm_instance.id) if alarm_instance else None,
                 "alarm_name": alarm.alarm_name,
                 "severity": alarm.severity,
                 "device_name": alarm.device_name,
@@ -507,7 +519,11 @@ class IncidentRepository:
             "incident_alarm_linked",
             incident_id,
             actor=actor,
-            details={"alarm_id": str(alarm_id), "alarm_name": alarm.alarm_name},
+            details={
+                "alarm_id": str(alarm_id),
+                "alarm_instance_id": str(alarm_instance.id) if alarm_instance else None,
+                "alarm_name": alarm.alarm_name,
+            },
         )
         self.db.commit()
         self.db.refresh(link)

@@ -383,6 +383,17 @@ class AiContextBuilder:
         if dwdm_narrative:
             sources.append("dwdm_narrative")
 
+        alarm_identity_ctx = self._alarm_identity_context(alarm)
+        if alarm_identity_ctx:
+            if alarm_identity_ctx.get("alarm_instance"):
+                sources.append("alarm_instance")
+            if alarm_identity_ctx.get("treatments"):
+                sources.append("alarm_treatments")
+            if alarm_identity_ctx.get("statistics"):
+                sources.append("alarm_statistics")
+            if alarm_identity_ctx.get("recurrent_history"):
+                sources.append("recurrent_history")
+
         context = strip_secrets_from_context(
             {
                 "alarm": {
@@ -417,9 +428,81 @@ class AiContextBuilder:
                 "dwdm_enriched_alarms": [enriched],
                 "related_correlations": related_correlations,
                 "related_incidents": related_incidents,
+                **(alarm_identity_ctx or {}),
             }
         )
-        return context, sources
+        return context, list(dict.fromkeys(sources))
+
+    def _alarm_identity_context(self, alarm: AlarmState) -> dict[str, Any] | None:
+        from db.repositories.alarm_identity import AlarmIdentityRepository
+
+        repo = AlarmIdentityRepository(self.db)
+        instance = repo.find_active_instance_for_alarm_state(alarm.tenant_id, alarm)
+        if not instance:
+            return None
+
+        detail = repo.get_instance_detail(alarm.tenant_id, instance.id)
+        if not detail:
+            return None
+
+        fp = detail["fingerprint"]
+        stats = detail["statistics"]
+        return {
+            "alarm_instance": {
+                "id": str(instance.id),
+                "status": instance.status,
+                "occurrence_number": instance.occurrence_number,
+                "repeat_count": instance.repeat_count,
+                "is_recurrent": instance.is_recurrent,
+                "is_flapping": instance.is_flapping,
+                "first_seen_at": instance.first_seen_at.isoformat(),
+                "last_seen_at": instance.last_seen_at.isoformat(),
+            },
+            "alarm_fingerprint": {
+                "id": str(fp.id) if fp else None,
+                "fingerprint_hash": fp.fingerprint_hash if fp else None,
+                "alarm_name": fp.alarm_name if fp else None,
+                "board_id": fp.board_id if fp else None,
+                "neighbor_site": fp.neighbor_site if fp else None,
+                "path_type": fp.path_type if fp else None,
+            },
+            "events": [
+                {
+                    "event_type": e.event_type,
+                    "severity": e.severity,
+                    "collected_at": e.collected_at.isoformat(),
+                }
+                for e in detail["events"]
+            ],
+            "treatments": [
+                {
+                    "treatment_type": t.treatment_type,
+                    "message": t.message,
+                    "author": t.author,
+                    "created_at": t.created_at.isoformat(),
+                }
+                for t in detail["treatments"]
+            ],
+            "statistics": (
+                {
+                    "total_occurrences": stats.total_occurrences,
+                    "mttr_seconds": stats.mttr_seconds,
+                    "recurrent_count": stats.recurrent_count,
+                    "flap_count": stats.flap_count,
+                }
+                if stats
+                else None
+            ),
+            "recurrent_history": [
+                {
+                    "occurrence_number": h.occurrence_number,
+                    "status": h.status,
+                    "first_seen_at": h.first_seen_at.isoformat(),
+                    "cleared_at": h.cleared_at.isoformat() if h.cleared_at else None,
+                }
+                for h in detail["recurrent_history"]
+            ],
+        }
 
     def build_optical_risk_context(
         self, tenant_id: str, alert_id: UUID

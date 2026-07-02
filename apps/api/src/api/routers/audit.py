@@ -186,6 +186,22 @@ def audit_overview(
     integration_errors = audit.count_since(
         tenant_id, since, severity="ERROR", source="integration"
     )
+    mismatch_actions = (
+        "collector_alarm_fetch_mismatch",
+        "collector_alarm_integrity_drift",
+    )
+    alarm_mismatches = audit.count_since_actions(tenant_id, since, mismatch_actions)
+    open_mismatch = audit.count_since_actions(
+        tenant_id,
+        datetime.now(timezone.utc) - timedelta(hours=1),
+        ("collector_alarm_fetch_mismatch",),
+    ) > 0
+
+    smartapi_status = "ok"
+    if late_count > 0 or open_mismatch:
+        smartapi_status = "warning"
+    if alarm_mismatches > 0 and open_mismatch:
+        smartapi_status = "error"
 
     return AuditOverview(
         events_24h=audit.count_since(tenant_id, since),
@@ -194,6 +210,8 @@ def audit_overview(
         last_smartapi_collection_at=last_ok.finished_at if last_ok else None,
         success_rate_24h=collector.success_rate_24h("alarm_state"),
         worker_failures_24h=worker_failures,
-        smartapi_status="ok" if late_count == 0 else "warning",
+        smartapi_status=smartapi_status,
         integration_errors_24h=integration_errors,
+        alarm_fetch_mismatches_24h=alarm_mismatches,
+        alarm_integrity_open=open_mismatch,
     )

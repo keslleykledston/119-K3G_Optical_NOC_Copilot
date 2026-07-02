@@ -43,3 +43,16 @@ class CollectorTriggerResponse(BaseModel):
     count_total: int | None = None
     mismatch_warning: bool = False
     mismatch_message: str | None = None
+
+
+class AlarmIntegrityVerifyResponse(BaseModel):
+    source_id: str
+    summary_total: int | None = None
+    count_total: int | None = None
+    live_fetched: int
+    db_active: int
+    mismatch_warning: bool = False
+    mismatch_message: str | None = None
+    retried: bool = False
+    recovered: bool = False
+    auto_healed: bool = False

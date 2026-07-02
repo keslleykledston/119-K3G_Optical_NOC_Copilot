@@ -20,6 +20,10 @@
     "successRate": "Taxa de sucesso (24h)",
     "workerFailures": "Falhas de workers (24h)",
     "smartapiStatus": "Status Smart API",
+    "alarmMismatches24h": "Discrepâncias de alarmes (24h)",
+    "alarmIntegrityOpen": "Alerta de coleta aberto",
+    "yes": "Sim",
+    "no": "Não",
     "integrationErrors": "Erros de integração (24h)"
   },
   "table": {

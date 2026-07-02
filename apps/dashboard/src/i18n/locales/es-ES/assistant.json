@@ -16,7 +16,9 @@
   "panel": {
     "title": "Hermes — Análisis Autónomo",
     "empty": "Sin análisis autónomo aún",
-    "viewAll": "Ver todo en /assistant"
+    "viewAll": "Ver todo en /assistant",
+    "fallback": "Determinístico",
+    "fallbackHint": "Generado cuando la IA no estaba disponible. Use «Análisis IA» arriba para un nuevo análisis con LLM."
   },
   "recent": {
     "title": "Análisis recientes",

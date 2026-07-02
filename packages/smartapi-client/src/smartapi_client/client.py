@@ -71,13 +71,14 @@ class SmartAPIClient:
             return summary_total
         return extract_alarm_total(await self.get_alarm_count())
 
-    async def _fetch_all_active_alarms(self) -> list[dict]:
+    async def _fetch_all_active_alarms(self, *, force_severity_merge: bool = False) -> list[dict]:
         """Fetch complete active alarm set; default /alarm/state omits CRITICAL/MAJOR."""
         default_page = await self._fetch_alarm_state_page()
         merged = self._merge_alarm_pages([default_page])
-        expected = await self.get_expected_alarm_total()
-        if expected is not None and len(merged) >= expected:
-            return merged
+        if not force_severity_merge:
+            expected = await self.get_expected_alarm_total()
+            if expected is not None and len(merged) >= expected:
+                return merged
 
         severity_pages = [
             await self._fetch_alarm_state_page({"alarmSeverity": severity})
@@ -85,7 +86,13 @@ class SmartAPIClient:
         ]
         return self._merge_alarm_pages([default_page, *severity_pages])
 
-    async def get_alarm_state(self, site: str | None = None, *, normalized: bool = True) -> list[dict]:
+    async def get_alarm_state(
+        self,
+        site: str | None = None,
+        *,
+        normalized: bool = True,
+        force_severity_merge: bool = False,
+    ) -> list[dict]:
         if self.config.use_mock:
             alarms = MOCK_ALARM_STATE
             if site:
@@ -97,7 +104,7 @@ class SmartAPIClient:
         if site:
             items = await self._fetch_alarm_state_page({"locationSite": site})
         else:
-            items = await self._fetch_all_active_alarms()
+            items = await self._fetch_all_active_alarms(force_severity_merge=force_severity_merge)
 
         if normalized:
             return [normalize_alarm(a) for a in items]

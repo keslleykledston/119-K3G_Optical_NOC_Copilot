@@ -2,6 +2,13 @@ import asyncio
 from datetime import datetime, timezone
 
 import httpx
+from sqlalchemy import func, select
+from smartapi_client.alarm_integrity import (
+    AlarmFetchResult,
+    fetch_active_alarms_resilient,
+    mismatch_message,
+    probe_alarm_totals,
+)
 from smartapi_client.client import SmartAPIClient
 from smartapi_client.config import SmartAPIConfig
 from smartapi_client.normalize import (
@@ -11,9 +18,9 @@ from smartapi_client.normalize import (
 )
 
 from collector.config import CollectorConfig
-from db.encryption import encrypt_secret
-from db.models import SmartAPISource
+from db.models import SmartAPISource, AlarmState
 from db.repositories.alarms import AlarmRepository
+from db.repositories.alarm_identity import AlarmIdentityRepository
 from db.repositories.audit import AuditRepository
 from db.repositories.collector import CollectorRepository
 from db.repositories.inventory import InventoryRepository
@@ -42,6 +49,17 @@ COLLECT_FLAG: dict[str, str] = {
 }
 
 
+def _maybe_encrypt_token(token: str) -> str | None:
+    if not token:
+        return None
+    try:
+        from db.encryption import encrypt_secret
+
+        return encrypt_secret(token)
+    except Exception:
+        return None
+
+
 def _expected_interval(config: CollectorConfig, jobs_config: dict, job_name: str) -> int:
     return interval_for_job(jobs_config, job_name)
 
@@ -58,6 +76,7 @@ class SourceCollectorRunner:
     ):
         self.config = config
         self.source = source
+        self.source_name = source.name
         self.logger = logger
         self.jobs_config = merge_jobs_config(source.jobs_config)
         self.tenant_id = source.tenant_id or config.collector_tenant_id
@@ -100,7 +119,7 @@ class SourceCollectorRunner:
             self.logger.warning(
                 "collector_backoff",
                 job=job_name,
-                source=self.source.name,
+                source=self.source_name,
                 wait_seconds=wait,
             )
             await asyncio.sleep(wait)
@@ -120,8 +139,8 @@ class SourceCollectorRunner:
             f"collector/{job_name}",
             tenant_id=self.tenant_id,
             source="collector",
-            message=f"Coleta iniciada: {job_name} ({self.source.name})",
-            details={"source_id": str(self._source_id), "source_name": self.source.name},
+            message=f"Coleta iniciada: {job_name} ({self.source_name})",
+            details={"source_id": str(self._source_id), "source_name": self.source_name},
         )
         db.commit()
 
@@ -135,7 +154,7 @@ class SourceCollectorRunner:
                 f"collector/{job_name}",
                 tenant_id=self.tenant_id,
                 source="collector",
-                message=f"Coleta concluída: {job_name} ({self.source.name})",
+                message=f"Coleta concluída: {job_name} ({self.source_name})",
                 details={"fetched": fetched, "written": written, "source_id": str(self._source_id)},
             )
             db.commit()
@@ -143,7 +162,7 @@ class SourceCollectorRunner:
             self.logger.info(
                 "collector_job_success",
                 job=job_name,
-                source=self.source.name,
+                source=self.source_name,
                 fetched=fetched,
                 written=written,
             )
@@ -173,7 +192,7 @@ class SourceCollectorRunner:
             db.commit()
             self._record_failure(job_name)
             self.logger.error(
-                "collector_job_failed", job=job_name, source=self.source.name, error=msg
+                "collector_job_failed", job=job_name, source=self.source_name, error=msg
             )
         except Exception as exc:
             msg = sanitize_log_message(str(exc) or f"{type(exc).__name__}")
@@ -191,32 +210,93 @@ class SourceCollectorRunner:
             db.commit()
             self._record_failure(job_name)
             self.logger.error(
-                "collector_job_failed", job=job_name, source=self.source.name, error=msg
+                "collector_job_failed", job=job_name, source=self.source_name, error=msg
             )
         finally:
             db.close()
 
     async def collect_alarm_state(self, db) -> tuple[int, int]:
-        raw_alarms = await self.client.get_alarm_state(normalized=False)
-        expected = await self.client.get_expected_alarm_total()
-        fetched_count = len(raw_alarms)
-        if expected is not None and expected != fetched_count:
-            self.logger.warning(
-                "alarm_fetch_count_mismatch",
-                source=self.source.name,
-                expected=expected,
-                fetched=fetched_count,
-            )
+        audit_repo = AuditRepository(db)
+        result = await fetch_active_alarms_resilient(self.client)
+        self._log_alarm_fetch_audit(audit_repo, result)
+
+        allow_clear = result.mismatch_message is None
         normalized = [
             normalize_alarm_state(a, str(self._source_id))
-            for a in raw_alarms
+            for a in result.alarms
             if a.get("alarmUid") or a.get("id")
         ]
         repo = AlarmRepository(db)
         _, written = repo.upsert_active_alarms(
-            self._source_id, normalized, tenant_id=self.tenant_id
+            self._source_id,
+            normalized,
+            tenant_id=self.tenant_id,
+            allow_clear_stale=allow_clear,
         )
-        return fetched_count, written
+        identity_repo = AlarmIdentityRepository(db)
+        identity_repo.sync_from_collection(
+            tenant_id=self.tenant_id,
+            source_id=self._source_id,
+            allow_clear_stale=allow_clear,
+        )
+        if not allow_clear:
+            self.logger.warning(
+                "alarm_stale_clear_skipped",
+                source=self.source_name,
+                reason="partial_fetch",
+                expected=result.expected_total,
+                fetched=result.fetched_count,
+            )
+        return result.fetched_count, written
+
+    def _log_alarm_fetch_audit(self, audit_repo: AuditRepository, result: AlarmFetchResult) -> None:
+        details = {
+            "source_id": str(self._source_id),
+            "source_name": self.source_name,
+            "expected_total": result.expected_total,
+            "summary_total": result.summary_total,
+            "count_total": result.count_total,
+            "fetched": result.fetched_count,
+            "retried": result.retried,
+            "recovered": result.recovered,
+        }
+        if result.mismatch_message and not result.recovered:
+            audit_repo.log(
+                "collector_alarm_fetch_mismatch",
+                "collector/alarm_state",
+                tenant_id=self.tenant_id,
+                source="collector",
+                severity="ERROR",
+                success=False,
+                message=result.mismatch_message,
+                details=details,
+            )
+            self.logger.error(
+                "alarm_fetch_count_mismatch",
+                source=self.source_name,
+                expected=result.expected_total,
+                fetched=result.fetched_count,
+            )
+        elif result.mismatch_before_retry and result.recovered:
+            audit_repo.log(
+                "collector_alarm_fetch_recovered",
+                "collector/alarm_state",
+                tenant_id=self.tenant_id,
+                source="collector",
+                severity="WARNING",
+                success=True,
+                message=(
+                    f"Coleta truncada corrigida automaticamente "
+                    f"({result.summary_total or result.count_total} alarmes)"
+                ),
+                details=details,
+            )
+            self.logger.warning(
+                "alarm_fetch_recovered_after_retry",
+                source=self.source_name,
+                expected=result.expected_total,
+                fetched=result.fetched_count,
+            )
 
     async def collect_alarm_count(self, db) -> tuple[int, int]:
         self._count_cache = await self.client.get_alarm_count()
@@ -267,6 +347,7 @@ class CollectorRunner:
     """Orchestrates one or more Smart API sources from DB with .env fallback."""
 
     LATE_CHECK_SECONDS = 60
+    INTEGRITY_CHECK_SECONDS = 300
 
     def __init__(self, config: CollectorConfig, logger):
         self.config = config
@@ -287,7 +368,9 @@ class CollectorRunner:
                     tenant_id=self.config.collector_tenant_id,
                 )
                 if self.config.smartapi_token and not source.token_enc:
-                    source.token_enc = encrypt_secret(self.config.smartapi_token)
+                    enc = _maybe_encrypt_token(self.config.smartapi_token)
+                    if enc:
+                        source.token_enc = enc
                 db.commit()
                 if source.is_active:
                     sources = [source]
@@ -364,6 +447,90 @@ class CollectorRunner:
             await self._check_late_jobs()
             await asyncio.sleep(self.LATE_CHECK_SECONDS)
 
+    async def _check_alarm_integrity(self) -> None:
+        db = SessionLocal()
+        try:
+            audit_repo = AuditRepository(db)
+            run_repo = CollectorRepository(db)
+            for runner in self._runners:
+                summary_total, count_total = await probe_alarm_totals(runner.client)
+                last = run_repo.latest_by_job("alarm_state", source_id=runner._source_id)
+                last_fetched = last.records_fetched if last and last.status == "SUCCESS" else None
+                db_active = db.scalar(
+                    select(func.count())
+                    .select_from(AlarmState)
+                    .where(
+                        AlarmState.source_id == runner._source_id,
+                        AlarmState.tenant_id == runner.tenant_id,
+                        AlarmState.status == "ACTIVE",
+                    )
+                ) or 0
+                reference = summary_total if summary_total is not None else count_total
+                msg = mismatch_message(
+                    fetched=last_fetched,
+                    summary_total=summary_total,
+                    count_total=count_total,
+                )
+                db_msg = (
+                    mismatch_message(
+                        fetched=db_active,
+                        summary_total=summary_total,
+                        count_total=count_total,
+                    )
+                    if reference is not None
+                    else None
+                )
+                if msg or db_msg:
+                    audit_repo.log(
+                        "collector_alarm_integrity_drift",
+                        "collector/alarm_state",
+                        tenant_id=runner.tenant_id,
+                        source="collector",
+                        severity="WARNING",
+                        success=False,
+                        message=db_msg or msg or "Discrepância na contagem de alarmes",
+                        details={
+                            "source_id": str(runner._source_id),
+                            "source_name": runner.source_name,
+                            "last_run_fetched": last_fetched,
+                            "db_active": db_active,
+                            "expected_total": reference,
+                            "auto_heal": True,
+                        },
+                    )
+                    db.commit()
+                    self.logger.warning(
+                        "alarm_integrity_drift_auto_heal",
+                        source=runner.source_name,
+                        last_fetched=last_fetched,
+                        db_active=db_active,
+                        expected=reference,
+                    )
+                    await runner.collect_alarm_state(db)
+                    db.commit()
+            db.commit()
+        finally:
+            db.close()
+
+    async def integrity_watchdog_loop(self) -> None:
+        while True:
+            await asyncio.sleep(self.INTEGRITY_CHECK_SECONDS)
+            try:
+                await self._check_alarm_integrity()
+            except Exception as exc:
+                self.logger.error("alarm_integrity_watchdog_failed", error=str(exc))
+
+    async def _startup_integrity_probe(self) -> None:
+        db = SessionLocal()
+        try:
+            audit_repo = AuditRepository(db)
+            for runner in self._runners:
+                result = await fetch_active_alarms_resilient(runner.client)
+                runner._log_alarm_fetch_audit(audit_repo, result)
+            db.commit()
+        finally:
+            db.close()
+
     async def run(self) -> None:
         self._load_runners()
         if not self._runners:
@@ -373,8 +540,10 @@ class CollectorRunner:
         for runner in self._runners:
             await runner.client.login()
 
+        await self._startup_integrity_probe()
+
         intervals_summary = {
-            runner.source.name: {
+            runner.source_name: {
                 job: _expected_interval(self.config, runner.jobs_config, job)
                 for job in COLLECTOR_JOBS
                 if runner._job_enabled(job)
@@ -384,7 +553,7 @@ class CollectorRunner:
         self.logger.info(
             "collector_started",
             mock=self.config.smartapi_mock,
-            sources=[r.source.name for r in self._runners],
+            sources=[r.source_name for r in self._runners],
             intervals=intervals_summary,
         )
 
@@ -392,4 +561,5 @@ class CollectorRunner:
         for runner in self._runners:
             tasks.extend(runner.create_tasks())
         tasks.append(asyncio.create_task(self.late_detection_loop()))
+        tasks.append(asyncio.create_task(self.integrity_watchdog_loop()))
         await asyncio.gather(*tasks)

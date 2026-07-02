@@ -249,7 +249,23 @@ function OverviewTab({ data }: { data: AuditOverview }) {
       <StatCard
         label={t("overview.smartapiStatus")}
         value={data.smartapi_status}
-        tone={data.smartapi_status === "ok" ? "ok" : "warn"}
+        tone={
+          data.smartapi_status === "ok"
+            ? "ok"
+            : data.smartapi_status === "error"
+              ? "error"
+              : "warn"
+        }
+      />
+      <StatCard
+        label={t("overview.alarmMismatches24h")}
+        value={data.alarm_fetch_mismatches_24h}
+        tone={data.alarm_fetch_mismatches_24h > 0 ? "error" : "ok"}
+      />
+      <StatCard
+        label={t("overview.alarmIntegrityOpen")}
+        value={data.alarm_integrity_open ? t("overview.yes") : t("overview.no")}
+        tone={data.alarm_integrity_open ? "error" : "ok"}
       />
       <StatCard
         label={t("overview.integrationErrors")}

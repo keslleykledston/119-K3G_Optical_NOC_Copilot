@@ -103,6 +103,7 @@ class AuditRepository:
         *,
         severity: str | None = None,
         source: str | None = None,
+        event_type: str | None = None,
     ) -> int:
         query = select(func.count()).select_from(AuditLog).where(
             AuditLog.tenant_id == tenant_id,
@@ -112,6 +113,23 @@ class AuditRepository:
             query = query.where(AuditLog.severity == severity)
         if source:
             query = query.where(AuditLog.source == source)
+        if event_type:
+            query = query.where(AuditLog.action == event_type)
+        return self.db.scalar(query) or 0
+
+    def count_since_actions(
+        self,
+        tenant_id: str,
+        since: datetime,
+        actions: tuple[str, ...],
+    ) -> int:
+        if not actions:
+            return 0
+        query = select(func.count()).select_from(AuditLog).where(
+            AuditLog.tenant_id == tenant_id,
+            AuditLog.created_at >= since,
+            AuditLog.action.in_(actions),
+        )
         return self.db.scalar(query) or 0
 
     def backend_errors(self, tenant_id: str, *, limit: int = 50) -> list[AuditLog]:

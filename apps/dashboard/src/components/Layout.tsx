@@ -100,7 +100,7 @@ export default function Layout() {
   const closeMobile = () => setMobileOpen(false);
 
   return (
-    <div className="flex min-h-screen bg-noc-bg">
+    <div className="flex h-full overflow-hidden bg-noc-bg">
       {mobileOpen && (
         <button
           type="button"
@@ -112,12 +112,12 @@ export default function Layout() {
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex flex-col border-r border-noc-border bg-[#0a0e14] transition-transform duration-200",
-          "w-56 md:w-16 lg:static lg:z-auto lg:w-56 lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex h-full shrink-0 flex-col border-r border-noc-border bg-[#0a0e14] transition-transform duration-200",
+          "w-56 md:w-16 lg:relative lg:z-auto lg:w-56 lg:translate-x-0",
           mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0",
         )}
       >
-        <div className="border-b border-noc-border px-3 py-4 lg:px-4 lg:py-5">
+        <div className="shrink-0 border-b border-noc-border px-3 py-4 lg:px-4 lg:py-5">
           <div className="flex items-center gap-2">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-red-600/20 text-red-400">
               <Bell className="h-4 w-4" />
@@ -140,7 +140,7 @@ export default function Layout() {
           </div>
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto p-2 md:px-1.5 lg:p-3">
+        <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain p-2 md:px-1.5 lg:p-3">
           {navItems.map((item) => (
             <NavLink
               key={item.to}
@@ -170,7 +170,7 @@ export default function Layout() {
           ))}
         </nav>
 
-        <div className="hidden space-y-2 border-t border-noc-border p-3 md:block">
+        <div className="hidden shrink-0 space-y-2 border-t border-noc-border p-3 md:block">
           <div className="md:hidden lg:block">
             <LanguageSelector compact />
             <NocSoundToggle />
@@ -179,8 +179,8 @@ export default function Layout() {
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-center gap-3 border-b border-noc-border bg-[#0a0e14]/80 px-4 py-3 md:hidden">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col md:ml-16 lg:ml-0">
+        <div className="flex shrink-0 items-center gap-3 border-b border-noc-border bg-[#0a0e14]/80 px-4 py-3 md:hidden">
           <button
             type="button"
             className="rounded-md border border-noc-border p-2 text-gray-300 hover:bg-noc-border/40"
@@ -194,7 +194,7 @@ export default function Layout() {
           </div>
         </div>
 
-        <main className="dashboard-content overflow-auto">
+        <main className="dashboard-content">
           <NocNotificationProvider>
             <Outlet />
           </NocNotificationProvider>

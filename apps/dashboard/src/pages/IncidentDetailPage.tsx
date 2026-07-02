@@ -6,6 +6,7 @@ import { Input, Select } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   useAiExplainIncident,
+  useAiHealth,
   useAiNocMessage,
   useAiRcaDraft,
   useAcknowledgeIncident,
@@ -18,6 +19,7 @@ import {
   useUpdateIncident,
 } from "@/hooks/useNocQueries";
 import { api } from "@/lib/api";
+import type { AiReportResult } from "@/lib/api";
 import { dateFnsLocale } from "@/lib/dateLocale";
 import { cn } from "@/lib/utils";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -27,14 +29,19 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-const STATUS_OPTIONS = [
-  "NEW",
-  "CORRELATED",
-  "INVESTIGATING",
-  "IDENTIFIED",
-  "RESOLVED",
-  "CLOSED",
-];
+const ALLOWED_TRANSITIONS: Record<string, string[]> = {
+  NEW: ["CORRELATED", "INVESTIGATING", "CLOSED"],
+  CORRELATED: ["INVESTIGATING", "CLOSED"],
+  INVESTIGATING: ["IDENTIFIED", "RESOLVED", "CLOSED"],
+  IDENTIFIED: ["RESOLVED", "CLOSED", "INVESTIGATING"],
+  RESOLVED: ["CLOSED", "INVESTIGATING"],
+  CLOSED: ["INVESTIGATING"],
+};
+
+function statusOptionsFor(current: string): string[] {
+  const allowed = ALLOWED_TRANSITIONS[current] ?? [];
+  return [current, ...allowed.filter((s) => s !== current)];
+}
 
 const SLA_STYLES: Record<string, string> = {
   on_track: "text-emerald-400 border-emerald-500/40 bg-emerald-500/10",
@@ -158,9 +165,16 @@ function IncidentDetailView({ id }: { id: string }) {
   const aiRca = useAiRcaDraft();
   const createRca = useCreateRca();
   const aiNoc = useAiNocMessage();
-  const [aiResult, setAiResult] = useState<string | null>(null);
+  const aiHealth = useAiHealth();
+  const [aiResult, setAiResult] = useState<AiReportResult | null>(null);
 
   const data = incident.data;
+
+  useEffect(() => {
+    if (data?.status) {
+      setNewStatus(data.status);
+    }
+  }, [data?.status]);
 
   useEffect(() => {
     if (searchParams.get("focus") !== "comment" || incident.isLoading || !data) {
@@ -174,6 +188,8 @@ function IncidentDetailView({ id }: { id: string }) {
   }, [searchParams, incident.isLoading, data, commentInputId]);
 
   const needsFeedback = Boolean(data?.needs_acknowledgment);
+  const aiBusy = aiExplain.isPending || aiRca.isPending || aiNoc.isPending;
+  const aiError = aiExplain.error ?? aiRca.error ?? aiNoc.error;
 
   if (incident.isLoading) {
     return (
@@ -367,13 +383,13 @@ function IncidentDetailView({ id }: { id: string }) {
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                disabled={aiExplain.isPending}
+                disabled={aiBusy}
                 onClick={() =>
-                  aiExplain.mutate(id, { onSuccess: (r) => setAiResult(r.summary) })
+                  aiExplain.mutate(id, { onSuccess: (r) => setAiResult(r) })
                 }
-                className="rounded border border-purple-500/30 bg-purple-500/10 px-2 py-1 text-xs text-purple-200"
+                className="rounded border border-purple-500/30 bg-purple-500/10 px-2 py-1 text-xs text-purple-200 disabled:opacity-50"
               >
-                {t("incidents:aiAnalysis")}
+                {aiExplain.isPending ? t("incidents:aiLoading") : t("incidents:aiAnalysis")}
               </button>
               <button
                 type="button"
@@ -381,7 +397,7 @@ function IncidentDetailView({ id }: { id: string }) {
                 onClick={() =>
                   aiRca.mutate(id, {
                     onSuccess: (r) => {
-                      setAiResult(r.summary);
+                      setAiResult(r);
                       createRca.mutate(
                         {
                           incident_id: id,
@@ -402,18 +418,46 @@ function IncidentDetailView({ id }: { id: string }) {
               </Link>
               <button
                 type="button"
-                disabled={aiNoc.isPending}
-                onClick={() => aiNoc.mutate(id, { onSuccess: (r) => setAiResult(r.summary) })}
-                className="rounded border border-cyan-500/30 bg-cyan-500/10 px-2 py-1 text-xs text-cyan-200"
+                disabled={aiBusy}
+                onClick={() => aiNoc.mutate(id, { onSuccess: (r) => setAiResult(r) })}
+                className="rounded border border-cyan-500/30 bg-cyan-500/10 px-2 py-1 text-xs text-cyan-200 disabled:opacity-50"
               >
-                {t("incidents:nocMessage")}
+                {aiNoc.isPending ? t("incidents:aiLoading") : t("incidents:nocMessage")}
               </button>
               <Link to="/ai-copilot" className="text-xs text-gray-500 hover:text-gray-300">
                 {t("incidents:openCopilot")}
               </Link>
             </div>
+            {aiHealth.data && !aiHealth.data.llm_enabled && (
+              <p className="text-xs text-amber-300">{t("incidents:aiDisabled")}</p>
+            )}
+            {aiError && (
+              <p className="text-xs text-red-400">
+                {aiError instanceof Error ? aiError.message : t("incidents:aiError")}
+              </p>
+            )}
             {aiResult && (
-              <p className="rounded bg-black/30 p-3 text-sm text-gray-300">{aiResult}</p>
+              <div className="rounded bg-black/30 p-3 space-y-2">
+                <div className="flex flex-wrap items-center gap-2 text-[10px] uppercase">
+                  <span
+                    className={cn(
+                      "font-semibold",
+                      aiResult.llm_used ? "text-purple-300" : "text-amber-300"
+                    )}
+                  >
+                    {aiResult.llm_used ? t("incidents:aiModeLlm") : t("incidents:aiModeFallback")}
+                  </span>
+                  {aiResult.confidence != null && (
+                    <span className="text-gray-500">
+                      {t("incidents:aiConfidence", { value: aiResult.confidence })}
+                    </span>
+                  )}
+                </div>
+                <p className="text-sm text-gray-300 whitespace-pre-wrap">{aiResult.summary}</p>
+                {!aiResult.llm_used && (
+                  <p className="text-xs text-amber-200/80">{t("incidents:aiFallbackHint")}</p>
+                )}
+              </div>
             )}
             <HermesAnalysisPanel incidentId={id} compact />
           </div>
@@ -425,19 +469,31 @@ function IncidentDetailView({ id }: { id: string }) {
                 value={newStatus || data.status}
                 onChange={(e) => setNewStatus(e.target.value)}
               >
-                {STATUS_OPTIONS.map((s) => (
+                {statusOptionsFor(data.status).map((s) => (
                   <option key={s} value={s}>{t(`common:status.${s}`)}</option>
                 ))}
               </Select>
             </div>
             <button
               type="button"
-              disabled={update.isPending || !newStatus || newStatus === data.status}
-              onClick={() => update.mutate({ status: newStatus })}
+              disabled={update.isPending || (newStatus || data.status) === data.status}
+              onClick={() =>
+                update.mutate(
+                  { status: newStatus || data.status },
+                  {
+                    onSuccess: (updated) => setNewStatus(updated.status),
+                  }
+                )
+              }
               className="rounded border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-300 hover:bg-amber-500/20 disabled:opacity-40"
             >
-              {t("incidents:updateStatus")}
+              {update.isPending ? t("incidents:updatingStatus") : t("incidents:updateStatus")}
             </button>
+            {update.isError && (
+              <p className="w-full text-xs text-red-400">
+                {update.error instanceof Error ? update.error.message : t("incidents:statusUpdateError")}
+              </p>
+            )}
           </div>
         </Card>
 

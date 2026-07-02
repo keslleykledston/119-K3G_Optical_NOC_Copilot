@@ -45,7 +45,7 @@ def test_1670_friendly_alarm_line():
         medium="SUB",
     )
     assert line == (
-        "MINOR Ganho fora da região controlada — HOA2 #1670 · "
+        "Ganho fora da região controlada — HOA2 #1670 · "
         "Amplificador JNDA > RLIS/RNP · Trabalho / SUB"
     )
     assert "ABON" not in line

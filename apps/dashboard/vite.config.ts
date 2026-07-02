@@ -15,6 +15,8 @@ export default defineConfig({
         // In Docker use API_PROXY_TARGET=http://api:8000; local dev defaults to localhost.
         target: process.env.API_PROXY_TARGET || "http://localhost:8000",
         changeOrigin: true,
+        timeout: 120_000,
+        proxyTimeout: 120_000,
       },
       "/health": {
         target: process.env.API_PROXY_TARGET || "http://localhost:8000",

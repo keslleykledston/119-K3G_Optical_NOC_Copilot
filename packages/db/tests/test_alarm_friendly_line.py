@@ -5,7 +5,7 @@ from db.board_engineering import friendly_alarm_line
 from db.dwdm_engineering_map import engineering_by_board_id
 
 EXPECTED_LINE = (
-    "MINOR Ganho fora da região controlada — HOA2 #1670 · "
+    "Ganho fora da região controlada — HOA2 #1670 · "
     "Amplificador JNDA > RLIS/RNP · Trabalho / SUB"
 )
 

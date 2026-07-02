@@ -51,6 +51,14 @@ export function HermesAnalysisPanel({ incidentId, correlationId, compact }: Prop
   );
 }
 
+function isFallbackSummary(summary: string): boolean {
+  return (
+    summary.startsWith("IA indisponível") ||
+    summary.startsWith("AI unavailable") ||
+    summary.startsWith("IA no disponible")
+  );
+}
+
 function AnalysisCard({
   analysis,
   onReview,
@@ -69,17 +77,29 @@ function AnalysisCard({
     onReview();
   };
 
+  const fallback = isFallbackSummary(analysis.summary);
+
   return (
     <div className="rounded-lg border border-purple-500/20 bg-purple-500/5 p-3 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-[10px] uppercase tracking-wide text-purple-300">
           {t(`types.${analysis.analysis_type}`, analysis.analysis_type)}
         </span>
-        <span className="text-xs text-gray-400">
-          {t("confidence")}: {analysis.confidence ?? "—"}%
-        </span>
+        <div className="flex items-center gap-2">
+          {fallback && (
+            <span className="rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] uppercase text-amber-300">
+              {t("panel.fallback")}
+            </span>
+          )}
+          <span className="text-xs text-gray-400">
+            {t("confidence")}: {analysis.confidence ?? "—"}%
+          </span>
+        </div>
       </div>
-      <p className="text-sm text-gray-200">{analysis.summary}</p>
+      {fallback && (
+        <p className="text-xs text-amber-200/80">{t("panel.fallbackHint")}</p>
+      )}
+      <p className="text-sm text-gray-200 whitespace-pre-wrap">{analysis.summary}</p>
       {analysis.probable_cause && (
         <p className="text-xs text-gray-400">
           <span className="text-gray-500">{t("probableCause")}:</span> {analysis.probable_cause}

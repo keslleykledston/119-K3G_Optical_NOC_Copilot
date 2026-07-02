@@ -2,6 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+}
+
 body {
   margin: 0;
   font-family: system-ui, -apple-system, sans-serif;
@@ -13,9 +20,12 @@ body {
 @layer components {
   .dashboard-content {
     flex: 1;
+    min-height: 0;
     min-width: 0;
     padding: clamp(14px, 2vw, 24px);
     overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .page-grid {

@@ -27,6 +27,7 @@ from db import models_graph  # noqa: F401
 from db import models_drift  # noqa: F401
 from db import models_learning  # noqa: F401
 from db import models_geomaps  # noqa: F401
+from db import models_alarm_identity  # noqa: F401
 
 config = context.config
 config.set_main_option("sqlalchemy.url", get_database_url())

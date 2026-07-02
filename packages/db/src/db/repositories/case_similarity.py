@@ -45,17 +45,46 @@ class CaseSimilarityRepository:
         return "-".join(codes)
 
     def _alarm_types_and_boards_for_incident(self, incident_id: UUID) -> tuple[list[str], list[str]]:
+        from db.models_alarm_identity import AlarmFingerprint, AlarmInstance
+
         alarm_ids = list(
             self.db.scalars(
                 select(IncidentAlarmLink.alarm_id).where(IncidentAlarmLink.incident_id == incident_id)
             ).all()
         )
-        if not alarm_ids:
-            return [], []
-        alarms = list(self.db.scalars(select(AlarmState).where(AlarmState.id.in_(alarm_ids))).all())
-        alarm_types = sorted({a.alarm_type.upper() for a in alarms if a.alarm_type})
-        board_ids = sorted({b.upper() for a in alarms if (b := a.board)})
-        return alarm_types, board_ids
+        instance_ids = list(
+            self.db.scalars(
+                select(IncidentAlarmLink.alarm_instance_id).where(
+                    IncidentAlarmLink.incident_id == incident_id,
+                    IncidentAlarmLink.alarm_instance_id.isnot(None),
+                )
+            ).all()
+        )
+        alarm_types: set[str] = set()
+        board_ids: set[str] = set()
+        if alarm_ids:
+            alarms = list(self.db.scalars(select(AlarmState).where(AlarmState.id.in_(alarm_ids))).all())
+            alarm_types.update(a.alarm_type.upper() for a in alarms if a.alarm_type)
+            board_ids.update(b.upper() for a in alarms if (b := a.board))
+        if instance_ids:
+            instances = list(
+                self.db.scalars(
+                    select(AlarmInstance).where(AlarmInstance.id.in_(instance_ids))
+                ).all()
+            )
+            for instance in instances:
+                fp = self.db.get(AlarmFingerprint, instance.fingerprint_id)
+                if not fp:
+                    continue
+                if fp.alarm_group:
+                    alarm_types.add(fp.alarm_group.upper())
+                if fp.alarm_name:
+                    alarm_types.add(fp.alarm_name.upper())
+                if fp.board_id:
+                    board_ids.add(fp.board_id.upper())
+                if fp.neighbor_site:
+                    board_ids.add(f"{fp.site_code}-{fp.neighbor_site}".upper())
+        return sorted(alarm_types), sorted(board_ids)
 
     def _correlations_for_incident(self, incident_id: UUID) -> list[CorrelationResult]:
         return list(
@@ -283,19 +312,45 @@ class CaseSimilarityRepository:
         if not alarm:
             return None
         from db.inventory_mapping import resolve_site_code
+        from db.repositories.alarm_identity import AlarmIdentityRepository
 
         sites = list(self.db.scalars(select(OpticalSite)).all())
         site_code = resolve_site_code(alarm.site_name, sites)
-        tenant_id = next((s.tenant_id for s in sites if s.code == site_code), sites[0].tenant_id if sites else "default")
+        tenant_id = next(
+            (s.tenant_id for s in sites if s.code == site_code),
+            sites[0].tenant_id if sites else "default",
+        )
         board_ids = [alarm.board.upper()] if alarm.board else []
+        alarm_types = [alarm.alarm_type.upper()] if alarm.alarm_type else []
+        neighbor_site = None
+        path_type = None
+        identity_repo = AlarmIdentityRepository(self.db)
+        instance = identity_repo.find_active_instance_for_alarm_state(tenant_id, alarm)
+        if instance:
+            from db.models_alarm_identity import AlarmFingerprint
+
+            fp = self.db.get(AlarmFingerprint, instance.fingerprint_id)
+            if fp:
+                if fp.board_id:
+                    board_ids = [fp.board_id.upper()]
+                if fp.alarm_name:
+                    alarm_types = [fp.alarm_name.upper()]
+                neighbor_site = fp.neighbor_site
+                path_type = fp.path_type
+                site_code = fp.site_code or site_code
+        tags = []
+        if neighbor_site:
+            tags.append(f"neighbor:{neighbor_site}")
+        if path_type:
+            tags.append(f"path:{path_type}")
         return CaseSignature(
             site_code=site_code,
             adjacent_sites=self._adjacent_sites(tenant_id, site_code),
-            alarm_types=[alarm.alarm_type.upper()] if alarm.alarm_type else [],
+            alarm_types=alarm_types,
             correlation_types=[],
             board_ids=board_ids,
             topology_span=site_code,
-            tags=[],
+            tags=tags,
             recommended_runbook_code=None,
             summary=alarm.alarm_name or alarm.alarm_type,
         )

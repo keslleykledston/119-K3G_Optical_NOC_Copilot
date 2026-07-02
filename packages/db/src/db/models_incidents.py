@@ -66,6 +66,9 @@ class IncidentAlarmLink(Base):
     alarm_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("alarm_state.id", ondelete="CASCADE"), nullable=False
     )
+    alarm_instance_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("alarm_instances.id", ondelete="SET NULL")
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

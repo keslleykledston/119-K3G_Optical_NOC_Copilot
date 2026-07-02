@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from api.deps import get_db
 from api.schemas.collector import (
+    AlarmIntegrityVerifyResponse,
     CollectorRunResponse,
     CollectorSmartApiStatusResponse,
     CollectorStatusResponse,
@@ -115,3 +116,17 @@ async def trigger_collector(
         mismatch_warning=result.get("mismatch_warning", False),
         mismatch_message=result.get("mismatch_message"),
     )
+
+
+@router.post("/verify-alarm-integrity", response_model=AlarmIntegrityVerifyResponse)
+async def verify_alarm_integrity(
+    auto_heal: bool = Query(default=True),
+    db: Session = Depends(get_db),
+):
+    """Compare Smart API totals vs live fetch vs DB; optionally re-sync alarms."""
+    service = CollectorJobService(db)
+    try:
+        result = await service.verify_alarm_integrity(auto_heal=auto_heal)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    return AlarmIntegrityVerifyResponse(**result)

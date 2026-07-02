@@ -18,6 +18,45 @@ from db import models_topology  # noqa: F401
 from db.models import SmartAPISource
 
 
+def _cleanup_alarm_identity(session, source_id):
+    session.execute(
+        text("DELETE FROM alarm_identity_events WHERE source_id = :sid"),
+        {"sid": source_id},
+    )
+    session.execute(
+        text(
+            "DELETE FROM alarm_treatments WHERE alarm_instance_id IN "
+            "(SELECT id FROM alarm_instances WHERE source_id = :sid)"
+        ),
+        {"sid": source_id},
+    )
+    session.execute(
+        text(
+            "DELETE FROM alarm_statistics WHERE fingerprint_id IN "
+            "(SELECT id FROM alarm_fingerprints WHERE source_id = :sid)"
+        ),
+        {"sid": source_id},
+    )
+    session.execute(
+        text("DELETE FROM alarm_instances WHERE source_id = :sid"),
+        {"sid": source_id},
+    )
+    session.execute(
+        text("DELETE FROM alarm_fingerprints WHERE source_id = :sid"),
+        {"sid": source_id},
+    )
+
+
+@pytest.fixture
+def alarm_identity_db(db_session):
+    session, source_id = db_session
+    _cleanup_alarm_identity(session, source_id)
+    session.commit()
+    yield session, source_id
+    _cleanup_alarm_identity(session, source_id)
+    session.commit()
+
+
 @pytest.fixture
 def db_engine():
     url = require_test_database_url()
@@ -50,6 +89,31 @@ def db_session(db_engine):
         text("DELETE FROM alarm_events WHERE source_id = :sid"),
         {"sid": source.id},
     )
+    for table in (
+        "alarm_identity_events",
+        "alarm_treatments",
+        "alarm_statistics",
+        "alarm_instances",
+        "alarm_fingerprints",
+    ):
+        if table == "alarm_treatments":
+            session.execute(
+                text(
+                    "DELETE FROM alarm_treatments WHERE alarm_instance_id IN "
+                    "(SELECT id FROM alarm_instances WHERE source_id = :sid)"
+                ),
+                {"sid": source.id},
+            )
+        elif table == "alarm_statistics":
+            session.execute(
+                text(
+                    "DELETE FROM alarm_statistics WHERE fingerprint_id IN "
+                    "(SELECT id FROM alarm_fingerprints WHERE source_id = :sid)"
+                ),
+                {"sid": source.id},
+            )
+        else:
+            session.execute(text(f"DELETE FROM {table} WHERE source_id = :sid"), {"sid": source.id})
     session.execute(
         text("DELETE FROM alarm_state WHERE source_id = :sid"),
         {"sid": source.id},
